@@ -65,7 +65,15 @@ export function createApp(
   const jwtSecret = options?.jwtSecret || 'dev-jwt-secret-change-in-production';
 
   app.use(cors());
-  app.use(express.json({ limit: '1mb' }));
+  const jsonParser = express.json({ limit: '1mb' });
+  app.use((req, res, next) => {
+    // Vercel Node runtime may pre-parse JSON into req.body before invoking Express
+    if (req.body !== undefined) {
+      next();
+      return;
+    }
+    jsonParser(req, res, next);
+  });
 
   const requireAuth = (req: AuthedRequest, res: Response, next: NextFunction) => {
     const header = req.headers.authorization;
@@ -137,7 +145,7 @@ export function createApp(
           now,
           user.id
         );
-        user = db.prepare('SELECT * FROM profiles WHERE id = ?').get(user.id) as ProfileRow;
+        user = db.prepare('SELECT * FROM profiles WHERE id = ?').get(user.id) as unknown as ProfileRow;
       }
     } else {
       const id = crypto.randomUUID();
@@ -162,7 +170,7 @@ export function createApp(
         now
       );
 
-      user = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as ProfileRow;
+      user = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as unknown as ProfileRow;
     }
 
     const token = signJwt({ sub: user.id, role: user.role }, jwtSecret);
@@ -218,7 +226,7 @@ export function createApp(
 
     const updated = db
       .prepare('SELECT * FROM profiles WHERE id = ?')
-      .get(req.authProfile!.id) as ProfileRow;
+      .get(req.authProfile!.id) as unknown as ProfileRow;
     res.json({ profile: sanitizeProfile(updated) });
   });
 
@@ -234,7 +242,7 @@ export function createApp(
       now,
       profile.id
     );
-    const updated = db.prepare('SELECT * FROM profiles WHERE id = ?').get(profile.id) as ProfileRow;
+    const updated = db.prepare('SELECT * FROM profiles WHERE id = ?').get(profile.id) as unknown as ProfileRow;
     res.json({ profile: sanitizeProfile(updated) });
   });
 
@@ -642,7 +650,7 @@ export function createApp(
 
   // POST-SUBMISSION ATTEMPT REVIEW (Student sees own, Staff sees all)
   app.get('/api/results/:attemptId/review', requireAuth, (req: AuthedRequest, res) => {
-    const attemptId = req.params.attemptId;
+    const attemptId = String(req.params.attemptId);
     const attempt = db
       .prepare('SELECT * FROM quiz_attempts WHERE id = ?')
       .get(attemptId) as { id: string; student_id: string; status: string } | undefined;
@@ -707,10 +715,10 @@ export function createApp(
   app.get('/api/teacher/dashboard', requireStaff, (_req, res) => {
     const students = db
       .prepare("SELECT * FROM profiles WHERE role = 'student' ORDER BY full_name ASC")
-      .all() as ProfileRow[];
+      .all() as unknown as ProfileRow[];
     const teachers = db
       .prepare("SELECT * FROM profiles WHERE role IN ('teacher', 'admin') ORDER BY full_name ASC")
-      .all() as ProfileRow[];
+      .all() as unknown as ProfileRow[];
     const results = db
       .prepare('SELECT * FROM quiz_results ORDER BY submitted_at DESC')
       .all();
@@ -836,7 +844,7 @@ export function createApp(
         now
       );
 
-      const saved = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as ProfileRow;
+      const saved = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as unknown as ProfileRow;
       created.push(sanitizeProfile(saved));
     }
 
@@ -877,7 +885,7 @@ export function createApp(
       ) VALUES (?, ?, ?, ?, NULL, ?, 'teacher', 1, 1, ?, ?, ?)
     `).run(id, email, hashPassword(password), fullName, department, req.authProfile!.id, now, now);
 
-    const saved = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as ProfileRow;
+    const saved = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as unknown as ProfileRow;
     res.status(201).json({ teacher: sanitizeProfile(saved) });
   });
 
@@ -930,9 +938,10 @@ export function createApp(
 
   // ANTI-CHEATING EVENTS FOR AN ATTEMPT — Staff only
   app.get('/api/teacher/attempts/:attemptId/events', requireStaff, (req, res) => {
+    const attemptId = String(req.params.attemptId);
     const events = db
       .prepare('SELECT * FROM activity_events WHERE attempt_id = ? ORDER BY occurred_at DESC')
-      .all(req.params.attemptId);
+      .all(attemptId);
     res.json({ events });
   });
 
@@ -1003,9 +1012,10 @@ export function createApp(
   });
 
   app.put('/api/questions/:id', requireStaff, (req, res) => {
+    const questionId = String(req.params.id);
     const existing = db
       .prepare('SELECT * FROM question_bank WHERE id = ?')
-      .get(req.params.id) as Record<string, unknown> | undefined;
+      .get(questionId) as Record<string, unknown> | undefined;
 
     if (!existing) {
       res.status(404).json({ error: 'Question not found.' });
@@ -1042,16 +1052,16 @@ export function createApp(
       explanation,
       isActive,
       new Date().toISOString(),
-      req.params.id
+      questionId
     );
 
-    const updated = db.prepare('SELECT * FROM question_bank WHERE id = ?').get(req.params.id) as Record<string, unknown>;
+    const updated = db.prepare('SELECT * FROM question_bank WHERE id = ?').get(questionId) as Record<string, unknown>;
     res.json({ question: { ...updated, is_active: Boolean(updated.is_active) } });
   });
 
   app.delete('/api/questions/:id', requireStaff, (req, res) => {
     try {
-      const info = db.prepare('DELETE FROM question_bank WHERE id = ?').run(req.params.id);
+      const info = db.prepare('DELETE FROM question_bank WHERE id = ?').run(String(req.params.id));
       if (info.changes === 0) {
         res.status(404).json({ error: 'Question not found.' });
         return;
@@ -1103,6 +1113,10 @@ export function createApp(
       failed_count: outcomes.filter((o) => o.status === 'failed').length,
       outcomes,
     });
+  });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   // Serve built frontend in production

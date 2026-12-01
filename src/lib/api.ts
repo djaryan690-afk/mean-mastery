@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'mean_mastery_jwt';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 
 export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -20,7 +21,8 @@ export async function apiFetch<TResponse = unknown>(
   }
 ): Promise<TResponse> {
   const token = getAuthToken();
-  const response = await fetch(path, {
+  const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  const response = await fetch(url, {
     method: options?.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',

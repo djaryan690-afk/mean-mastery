@@ -245,7 +245,9 @@ function seedDefaults(db: DatabaseSync): void {
 
   const remainingQCount = db.prepare('SELECT COUNT(*) as cnt FROM question_bank').get() as { cnt: number };
   if (remainingQCount.cnt === 0) {
-    const dataPath = path.join(__dirname, 'data', 'question-bank-data.json');
+    const localDataPath = path.join(__dirname, 'data', 'question-bank-data.json');
+    const cwdDataPath = path.resolve(process.cwd(), 'server', 'data', 'question-bank-data.json');
+    const dataPath = fs.existsSync(localDataPath) ? localDataPath : cwdDataPath;
     const questions = JSON.parse(fs.readFileSync(dataPath, 'utf8')) as SeedQuestion[];
     const insertStmt = db.prepare(`
       INSERT INTO question_bank (
