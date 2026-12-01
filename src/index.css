@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Sora", system-ui, -apple-system, sans-serif;
+  --font-display: "Syne", "Sora", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html, body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    background-color: #040406;
+    color: #fff7ed;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.gradient-brand {
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 52%, #f97316 100%);
+}
+
+.gradient-brand-soft {
+  background: linear-gradient(
+    135deg,
+    rgba(220, 38, 38, 0.16) 0%,
+    rgba(234, 88, 12, 0.14) 55%,
+    rgba(249, 115, 22, 0.16) 100%
+  );
+}
+
+.text-fire {
+  background: linear-gradient(135deg, #ef4444 0%, #f97316 55%, #fb923c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.exam-protected {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
