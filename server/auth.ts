@@ -5,6 +5,8 @@ import path from 'node:path';
 export interface JwtPayload {
   sub: string;
   role: 'student' | 'teacher' | 'admin';
+  roll_number?: string | null;
+  class_semester?: string | null;
   iat: number;
   exp: number;
 }
@@ -35,7 +37,12 @@ function base64UrlDecode(input: string): string {
 }
 
 export function signJwt(
-  payload: { sub: string; role: 'student' | 'teacher' | 'admin' },
+  payload: {
+    sub: string;
+    role: 'student' | 'teacher' | 'admin';
+    roll_number?: string | null;
+    class_semester?: string | null;
+  },
   secret: string,
   ttlSeconds = 60 * 60 * 24
 ): string {
@@ -43,6 +50,8 @@ export function signJwt(
   const fullPayload: JwtPayload = {
     sub: payload.sub,
     role: payload.role,
+    ...(payload.roll_number ? { roll_number: payload.roll_number } : {}),
+    ...(payload.class_semester ? { class_semester: payload.class_semester } : {}),
     iat: now,
     exp: now + ttlSeconds,
   };
@@ -80,6 +89,14 @@ export function verifyJwt(token: string, secret: string): JwtPayload | null {
 export function getOrCreateJwtSecret(dataDir?: string): string {
   if (process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 16) {
     return process.env.JWT_SECRET;
+  }
+  if (process.env.VERCEL) {
+    const seed = [
+      process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || 'mean-mastery-vercel',
+      process.env.VERCEL_GIT_REPO_ID || '',
+      process.env.TEACHER_INVITE_CODE || 'MEAN-TEACHER-2026',
+    ].join('|');
+    return crypto.createHash('sha256').update(seed).digest('hex');
   }
   if (!dataDir) {
     return crypto.randomBytes(32).toString('hex');

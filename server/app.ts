@@ -88,9 +88,43 @@ export function createApp(
       return;
     }
 
-    const row = db
+    let row = db
       .prepare('SELECT * FROM profiles WHERE id = ?')
-      .get(payload.sub) as ProfileRow | undefined;
+      .get(payload.sub) as unknown as ProfileRow | undefined;
+
+    // Rehydrate student profile on ephemeral serverless containers (e.g., Vercel /tmp cold starts)
+    if (!row && payload.role === 'student' && payload.roll_number && payload.class_semester) {
+      const roll = payload.roll_number.trim().toUpperCase();
+      const cls = payload.class_semester.trim();
+      const byRoll = db
+        .prepare("SELECT * FROM profiles WHERE roll_number = ? AND role = 'student' LIMIT 1")
+        .get(roll) as unknown as ProfileRow | undefined;
+      if (byRoll) {
+        row = byRoll;
+      } else {
+        const now = new Date().toISOString();
+        const slug = roll.toLowerCase().replace(/[^a-z0-9._-]/g, '') || payload.sub.slice(0, 8);
+        const baseEmail = `${slug}@meanmastery.edu`;
+        const emailTaken = db.prepare('SELECT id FROM profiles WHERE email = ?').get(baseEmail);
+        const email = emailTaken ? `${slug}-${payload.sub.slice(0, 6)}@meanmastery.edu` : baseEmail;
+        db.prepare(`
+          INSERT INTO profiles (
+            id, email, password_hash, full_name, roll_number, class_semester,
+            role, must_change_password, is_active, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, 'student', 0, 1, ?, ?)
+        `).run(
+          payload.sub,
+          email,
+          hashPassword(crypto.randomBytes(16).toString('hex')),
+          roll,
+          roll,
+          cls,
+          now,
+          now
+        );
+        row = db.prepare('SELECT * FROM profiles WHERE id = ?').get(payload.sub) as unknown as ProfileRow | undefined;
+      }
+    }
 
     if (!row) {
       res.status(401).json({ error: 'Account not found.' });
@@ -173,7 +207,15 @@ export function createApp(
       user = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id) as unknown as ProfileRow;
     }
 
-    const token = signJwt({ sub: user.id, role: user.role }, jwtSecret);
+    const token = signJwt(
+      {
+        sub: user.id,
+        role: user.role,
+        roll_number: user.roll_number,
+        class_semester: user.class_semester,
+      },
+      jwtSecret
+    );
     res.json({ token, profile: sanitizeProfile(user) });
   });
 

@@ -33,6 +33,9 @@ export async function apiFetch<TResponse = unknown>(
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401 && token && !path.includes('/login')) {
+      setAuthToken(null);
+    }
     const errorMsg =
       (payload as { error?: string })?.error ||
       `Request to ${path} failed with status ${response.status}.`;
