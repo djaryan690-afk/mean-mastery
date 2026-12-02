@@ -38,13 +38,13 @@ export function BrandLogo({ size = 'md', showTagline = false }: BrandLogoProps) 
       </motion.div>
       <div className="leading-tight">
         <div className={`${titleSize} font-display font-bold tracking-tight`}>
-          <span className="bg-gradient-to-r from-red-500 via-orange-500 to-amber-400 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-rose-400 via-orange-400 to-amber-300 bg-clip-text text-transparent">
             MEAN
           </span>{' '}
-          <span className="text-orange-100">MASTERY</span>
+          <span className="text-stone-100">MASTERY</span>
         </div>
         {showTagline && (
-          <p className="text-xs font-medium text-orange-300/80">
+          <p className="text-xs font-medium text-amber-200/75">
             Arithmetic Mean Learning &amp; Assessment
           </p>
         )}

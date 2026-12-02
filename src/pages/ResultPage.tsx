@@ -27,12 +27,97 @@ import {
   formatDurationSeconds,
   getCategoryStyles,
   getDifficultyMeta,
+  getGradeInfo,
   getLevelStrengthsAnalysis,
+  type ResultAnimationTier,
 } from '../lib/quizUtils';
 import { apiFetch } from '../lib/api';
 import type { AttemptReview } from '../types/database';
 
 type ReviewFilter = 'all' | 'correct' | 'incorrect' | 'unanswered';
+
+const CONFETTI_PIECES = Array.from({ length: 24 }, (_, idx) => ({
+  id: idx,
+  left: `${4 + ((idx * 17) % 92)}%`,
+  delay: (idx % 6) * 0.12,
+  duration: 1.9 + (idx % 4) * 0.35,
+  xShift: (idx % 2 === 0 ? 1 : -1) * (16 + (idx % 5) * 9),
+  rotate: (idx % 2 === 0 ? 1 : -1) * (120 + idx * 15),
+  color: ['#fbbf24', '#f97316', '#f43f5e', '#34d399', '#fde68a'][idx % 5],
+}));
+
+function ResultTierAnimation({ tier }: { tier: ResultAnimationTier }) {
+  if (tier === 'celebration') {
+    return (
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {CONFETTI_PIECES.map((piece) => (
+          <motion.span
+            key={piece.id}
+            initial={{ y: -20, x: 0, opacity: 0, rotate: 0, scale: 0.7 }}
+            animate={{
+              y: [0, 140, 260],
+              x: [0, piece.xShift, piece.xShift * 1.4],
+              opacity: [0, 1, 0],
+              rotate: [0, piece.rotate],
+              scale: [0.8, 1.15, 0.7],
+            }}
+            transition={{
+              duration: piece.duration,
+              delay: piece.delay,
+              repeat: 2,
+              ease: 'easeOut',
+            }}
+            style={{ left: piece.left, backgroundColor: piece.color }}
+            className="absolute top-0 h-2.5 w-2.5 rounded-sm shadow-sm"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (tier === 'sparkle') {
+    return (
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {CONFETTI_PIECES.slice(0, 14).map((piece) => (
+          <motion.span
+            key={piece.id}
+            initial={{ y: 220, opacity: 0, scale: 0.4 }}
+            animate={{ y: -30, opacity: [0, 0.9, 0], scale: [0.5, 1.2, 0.4] }}
+            transition={{
+              duration: piece.duration + 0.5,
+              delay: piece.delay,
+              repeat: Infinity,
+              ease: 'easeOut',
+            }}
+            style={{ left: piece.left }}
+            className="absolute bottom-0 h-2 w-2 rounded-full bg-amber-200/80 shadow-[0_0_10px_rgba(251,191,36,0.9)]"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (tier === 'steady') {
+    return (
+      <motion.div
+        aria-hidden="true"
+        initial={{ x: '-100%' }}
+        animate={{ x: '200%' }}
+        transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 1.5, ease: 'easeInOut' }}
+        className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent"
+      />
+    );
+  }
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      animate={{ opacity: [0.15, 0.35, 0.15], scale: [0.98, 1.02, 0.98] }}
+      transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+      className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.16),transparent_60%)]"
+    />
+  );
+}
 
 export function ResultPage() {
   const { attemptId } = useParams<{ attemptId: string }>();
@@ -41,6 +126,7 @@ export function ResultPage() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [displayScore, setDisplayScore] = useState(0);
 
   useEffect(() => {
     if (!attemptId) return;
@@ -64,6 +150,25 @@ export function ResultPage() {
       mounted = false;
     };
   }, [attemptId]);
+
+  useEffect(() => {
+    if (!review?.result) return;
+    const target = review.result.total_score;
+    const start = performance.now();
+    const duration = 750;
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayScore(Math.round(target * eased));
+      if (progress < 1) {
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [review]);
 
   const filteredQuestions = useMemo(() => {
     if (!review) return [];
@@ -103,12 +208,13 @@ export function ResultPage() {
 
   const { result } = review;
   const styles = getCategoryStyles(result.performance_category);
+  const gradeInfo = getGradeInfo(Number(result.percentage));
   const levelInsights = getLevelStrengthsAnalysis(result);
 
   const chartData = [
-    { level: 'Level 1 (Beginner)', score: result.level_1_marks, fill: '#10b981' },
-    { level: 'Level 2 (Intermediate)', score: result.level_2_marks, fill: '#3b82f6' },
-    { level: 'Level 3 (Advanced)', score: result.level_3_marks, fill: '#8b5cf6' },
+    { level: 'Level 1 (Beginner)', score: result.level_1_marks, fill: '#fbbf24' },
+    { level: 'Level 2 (Intermediate)', score: result.level_2_marks, fill: '#f97316' },
+    { level: 'Level 3 (Advanced)', score: result.level_3_marks, fill: '#f43f5e' },
   ];
 
   return (
@@ -135,15 +241,22 @@ export function ResultPage() {
 
         {/* Animated Result Banner */}
         <motion.section
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          className={`rounded-3xl bg-gradient-to-br ${styles.gradient} p-6 sm:p-8 text-white shadow-2xl`}
+          initial={{ opacity: 0, y: 18, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${styles.gradient} p-6 sm:p-8 text-white shadow-2xl ${gradeInfo.glowClass}`}
         >
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3.5 py-1 text-xs font-bold backdrop-blur">
-                <Sparkles className="h-3.5 w-3.5" />
-                {result.performance_category}
+          <ResultTierAnimation tier={gradeInfo.tier} />
+          <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full bg-black/25 px-3.5 py-1 text-xs font-bold backdrop-blur">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-200" />
+                  {result.performance_category}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur">
+                  {gradeInfo.title}
+                </span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-display font-bold">
                 {result.student_name}
@@ -153,24 +266,39 @@ export function ResultPage() {
                 <strong>{result.class_semester}</strong> • Date:{' '}
                 <strong>{new Date(result.submitted_at).toLocaleString()}</strong>
               </p>
+              <p className="text-xs text-white/85">{gradeInfo.subtitle}</p>
             </div>
 
-            <div className="flex items-center gap-6 rounded-3xl bg-white/15 p-5 backdrop-blur">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 rounded-3xl bg-black/30 p-5 backdrop-blur border border-white/15">
+              <motion.div
+                initial={{ scale: 0.4, rotate: -14, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.15 }}
+                className="flex h-16 w-16 sm:h-20 sm:w-20 flex-col items-center justify-center rounded-2xl border-2 border-white/50 bg-black/40 shadow-inner"
+              >
+                <span className="text-[10px] font-bold uppercase tracking-wider text-white/75">
+                  Grade
+                </span>
+                <span className="text-2xl sm:text-3xl font-display font-extrabold text-amber-200">
+                  {gradeInfo.grade}
+                </span>
+              </motion.div>
+
               <div className="text-center">
                 <p className="text-xs font-bold uppercase tracking-wider text-white/80">
                   Total Score
                 </p>
-                <p className="text-4xl font-display font-bold">
-                  {result.total_score}
-                  <span className="text-xl text-white/75">/30</span>
+                <p className="text-3xl sm:text-4xl font-display font-bold">
+                  {displayScore}
+                  <span className="text-lg sm:text-xl text-white/75">/30</span>
                 </p>
               </div>
-              <div className="h-12 w-px bg-white/30" />
+              <div className="h-12 w-px bg-white/25" />
               <div className="text-center">
                 <p className="text-xs font-bold uppercase tracking-wider text-white/80">
                   Percentage
                 </p>
-                <p className="text-4xl font-display font-bold">
+                <p className="text-3xl sm:text-4xl font-display font-bold">
                   {Number(result.percentage).toFixed(1)}%
                 </p>
               </div>

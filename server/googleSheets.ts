@@ -15,6 +15,7 @@ export const SHEET_HEADERS = [
   'Level 3 Marks',
   'Total Score',
   'Percentage',
+  'Grade',
   'Correct Answers',
   'Incorrect Answers',
   'Unanswered Questions',
@@ -23,6 +24,16 @@ export const SHEET_HEADERS = [
   'Result Status',
   'Sync Status',
 ];
+
+export function computeLetterGrade(percentage: number): 'A+' | 'A' | 'B+' | 'B' | 'C' | 'D' | 'F' {
+  if (percentage >= 90) return 'A+';
+  if (percentage >= 80) return 'A';
+  if (percentage >= 70) return 'B+';
+  if (percentage >= 60) return 'B';
+  if (percentage >= 50) return 'C';
+  if (percentage >= 40) return 'D';
+  return 'F';
+}
 
 export interface QuizResultRow {
   id: string;
@@ -111,6 +122,7 @@ export function buildSheetRow(result: QuizResultRow): Array<string | number> {
     result.level_3_marks,
     result.total_score,
     `${Number(result.percentage).toFixed(2)}%`,
+    computeLetterGrade(Number(result.percentage)),
     result.correct_answers,
     result.incorrect_answers,
     result.unanswered_questions,
@@ -142,7 +154,7 @@ async function ensureSheetHeadersAndCheckDuplicate(
   const rows = readData.values ?? [];
 
   if (rows.length === 0) {
-    const headerRange = encodeURIComponent(`${sheetName}!A1:T1`);
+    const headerRange = encodeURIComponent(`${sheetName}!A1:U1`);
     const headerUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${headerRange}?valueInputOption=USER_ENTERED`;
     const headerResp = await fetch(headerUrl, {
       method: 'PUT',
@@ -173,7 +185,7 @@ async function appendRowToSheet(
   sheetName: string,
   rowValues: Array<string | number>
 ): Promise<number | null> {
-  const range = encodeURIComponent(`${sheetName}!A:T`);
+  const range = encodeURIComponent(`${sheetName}!A:U`);
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`;
   const resp = await fetch(url, {
     method: 'POST',
@@ -232,25 +244,82 @@ export async function processSyncJob(
     }
 
     const settings = db
-      .prepare('SELECT google_spreadsheet_id, google_sheet_name FROM quiz_settings LIMIT 1')
-      .get() as { google_spreadsheet_id: string | null; google_sheet_name: string } | undefined;
-
-    const spreadsheetId =
-      settings?.google_spreadsheet_id?.trim() ||
-      job.spreadsheet_id?.trim() ||
-      process.env.GOOGLE_SPREADSHEET_ID?.trim();
+      .prepare('SELECT google_spreadsheet_id, google_sheet_name, google_apps_script_url FROM quiz_settings LIMIT 1')
+      .get() as
+      | {
+          google_spreadsheet_id: string | null;
+          google_sheet_name: string;
+          google_apps_script_url: string | null;
+        }
+      | undefined;
 
     const sheetName =
       settings?.google_sheet_name?.trim() ||
       process.env.GOOGLE_SHEET_NAME?.trim() ||
       'Attempts';
 
+    const appsScriptUrl =
+      settings?.google_apps_script_url?.trim() || process.env.GOOGLE_APPS_SCRIPT_URL?.trim();
+
+    if (appsScriptUrl) {
+      const grade = computeLetterGrade(Number(result.percentage));
+      const scriptResp = await fetch(appsScriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          sheet_name: sheetName,
+          headers: SHEET_HEADERS,
+          row: buildSheetRow(result),
+          result: { ...result, grade },
+        }),
+      });
+
+      if (!scriptResp.ok) {
+        const errText = await scriptResp.text();
+        throw new Error(`Google Apps Script webhook failed (${scriptResp.status}): ${errText}`);
+      }
+
+      const rawText = await scriptResp.text();
+      let rowNumber: number | null = null;
+      try {
+        const parsed = JSON.parse(rawText) as { ok?: boolean; error?: string; rowNumber?: number };
+        if (parsed.ok === false) {
+          throw new Error(parsed.error || 'Google Apps Script returned an error.');
+        }
+        rowNumber = parsed.rowNumber ?? null;
+      } catch (parseErr) {
+        if (parseErr instanceof Error && parseErr.message !== 'Unexpected token' && rawText.trim().startsWith('{')) {
+          throw parseErr;
+        }
+      }
+
+      const syncedAt = new Date().toISOString();
+      db.prepare(`
+        UPDATE sheet_sync_jobs
+        SET status = 'synced', spreadsheet_id = ?, sheet_row_number = ?, synced_at = ?,
+            last_error = NULL, next_retry_at = NULL, updated_at = ?
+        WHERE id = ?
+      `).run('apps-script', rowNumber, syncedAt, syncedAt, jobId);
+
+      db.prepare(
+        "UPDATE quiz_results SET google_sheets_sync_status = 'synced', updated_at = ? WHERE id = ?"
+      ).run(syncedAt, result.id);
+
+      return { status: 'synced', rowNumber };
+    }
+
+    const spreadsheetId =
+      settings?.google_spreadsheet_id?.trim() ||
+      job.spreadsheet_id?.trim() ||
+      process.env.GOOGLE_SPREADSHEET_ID?.trim();
+
     const serviceAccountEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim();
     const privateKeyPem = process.env.GOOGLE_PRIVATE_KEY;
 
     if (!serviceAccountEmail || !privateKeyPem || !spreadsheetId) {
       throw new Error(
-        'Google Sheets credentials not configured. Set GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY, and GOOGLE_SPREADSHEET_ID (or Spreadsheet ID in Quiz Settings).'
+        'Configure Google Apps Script Web App URL in Quiz Settings (recommended), or set Google Service Account credentials.'
       );
     }
 

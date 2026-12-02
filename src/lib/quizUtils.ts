@@ -14,6 +14,87 @@ export function formatCountdown(remainingSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+export type LetterGrade = 'A+' | 'A' | 'B+' | 'B' | 'C' | 'D' | 'F';
+export type ResultAnimationTier = 'celebration' | 'sparkle' | 'steady' | 'support';
+
+export function getGradeInfo(percentage: number): {
+  grade: LetterGrade;
+  title: string;
+  subtitle: string;
+  tier: ResultAnimationTier;
+  badgeClass: string;
+  glowClass: string;
+} {
+  if (percentage >= 90) {
+    return {
+      grade: 'A+',
+      title: 'Outstanding Mastery!',
+      subtitle: 'Top-tier distinction across everyday Arithmetic Mean problems.',
+      tier: 'celebration',
+      badgeClass: 'bg-amber-400/20 text-amber-200 border-amber-300/60',
+      glowClass: 'shadow-amber-500/40',
+    };
+  }
+  if (percentage >= 80) {
+    return {
+      grade: 'A',
+      title: 'Excellent Distinction!',
+      subtitle: 'Strong command across Beginner, Intermediate, and Advanced tiers.',
+      tier: 'celebration',
+      badgeClass: 'bg-emerald-400/20 text-emerald-200 border-emerald-300/60',
+      glowClass: 'shadow-emerald-500/40',
+    };
+  }
+  if (percentage >= 70) {
+    return {
+      grade: 'B+',
+      title: 'Very Good Performance!',
+      subtitle: 'Great accuracy! Review a few missed items to reach Grade A.',
+      tier: 'sparkle',
+      badgeClass: 'bg-orange-400/20 text-orange-200 border-orange-300/60',
+      glowClass: 'shadow-orange-500/35',
+    };
+  }
+  if (percentage >= 60) {
+    return {
+      grade: 'B',
+      title: 'Good Progress!',
+      subtitle: 'Solid foundation in daily-life mean calculations.',
+      tier: 'sparkle',
+      badgeClass: 'bg-sky-400/20 text-sky-200 border-sky-300/60',
+      glowClass: 'shadow-sky-500/30',
+    };
+  }
+  if (percentage >= 50) {
+    return {
+      grade: 'C',
+      title: 'Steady Momentum!',
+      subtitle: 'You passed! Practice Level 2 and Level 3 scenarios to level up.',
+      tier: 'steady',
+      badgeClass: 'bg-amber-500/20 text-amber-200 border-amber-400/50',
+      glowClass: 'shadow-amber-500/25',
+    };
+  }
+  if (percentage >= 40) {
+    return {
+      grade: 'D',
+      title: 'Assessment Passed!',
+      subtitle: 'Minimum pass cleared — review the step-by-step solutions below.',
+      tier: 'steady',
+      badgeClass: 'bg-orange-500/20 text-orange-200 border-orange-400/50',
+      glowClass: 'shadow-orange-500/25',
+    };
+  }
+  return {
+    grade: 'F',
+    title: 'Keep Practicing!',
+    subtitle: 'Review the solved explanations below and try another attempt.',
+    tier: 'support',
+    badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/60',
+    glowClass: 'shadow-rose-600/35',
+  };
+}
+
 export function getPerformanceCategory(percentage: number): PerformanceCategory {
   if (percentage >= 90) return 'Outstanding';
   if (percentage >= 75) return 'Excellent';
@@ -150,6 +231,7 @@ export function exportResultsToCsv(results: QuizResult[]): string {
     'Level 3 Marks',
     'Total Score',
     'Percentage',
+    'Grade',
     'Correct Answers',
     'Incorrect Answers',
     'Unanswered Questions',
@@ -181,6 +263,7 @@ export function exportResultsToCsv(results: QuizResult[]): string {
     r.level_3_marks,
     r.total_score,
     `${Number(r.percentage).toFixed(2)}%`,
+    getGradeInfo(Number(r.percentage)).grade,
     r.correct_answers,
     r.incorrect_answers,
     r.unanswered_questions,

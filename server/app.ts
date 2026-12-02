@@ -946,9 +946,10 @@ export function createApp(
     const allowMultiple = req.body?.allow_multiple_attempts ? 1 : 0;
     const maxAttempts = Number(req.body?.max_attempts_per_student ?? 5);
     const isQuizActive = req.body?.is_quiz_active ? 1 : 0;
-    const teacherInviteCode = String(req.body?.teacher_invite_code ?? 'MEAN-TEACHER-2026').trim();
+    const teacherInviteCode = String(req.body?.teacher_invite_code ?? '2026').trim() || '2026';
     const spreadsheetId = String(req.body?.google_spreadsheet_id ?? '').trim() || null;
     const sheetName = String(req.body?.google_sheet_name ?? 'Attempts').trim() || 'Attempts';
+    const appsScriptUrl = String(req.body?.google_apps_script_url ?? '').trim() || null;
 
     db.prepare(`
       UPDATE quiz_settings
@@ -956,7 +957,7 @@ export function createApp(
           auto_submit_on_warning_limit = ?, allow_multiple_attempts = ?,
           max_attempts_per_student = ?, is_quiz_active = ?,
           teacher_invite_code = ?, google_spreadsheet_id = ?, google_sheet_name = ?,
-          updated_by = ?, updated_at = ?
+          google_apps_script_url = ?, updated_by = ?, updated_at = ?
       WHERE id = ?
     `).run(
       durationMinutes,
@@ -969,6 +970,7 @@ export function createApp(
       teacherInviteCode,
       spreadsheetId,
       sheetName,
+      appsScriptUrl,
       req.authProfile!.id,
       new Date().toISOString(),
       existing.id

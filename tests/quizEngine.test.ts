@@ -1,4 +1,4 @@
-import type http from 'node:http';
+import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../server/app.ts';
@@ -7,6 +7,7 @@ import { buildSheetRow, SHEET_HEADERS } from '../server/googleSheets.ts';
 import {
   exportResultsToCsv,
   formatDurationSeconds,
+  getGradeInfo,
   getPerformanceCategory,
   normalizeLoginIdentifier,
 } from '../src/lib/quizUtils';
@@ -68,7 +69,7 @@ describe('End-to-End Simple Login & 30-Question Assessment API', () => {
       '/api/auth/teacher-login',
       {
         method: 'POST',
-        body: { access_key: 'MEAN-TEACHER-2026' },
+        body: { access_key: '2026' },
       }
     );
     expect(goodKey.status).toBe(200);
@@ -224,17 +225,25 @@ describe('End-to-End Simple Login & 30-Question Assessment API', () => {
     expect(finalDash.data.sync_jobs).toHaveLength(5);
   });
 
-  it('validates performance brackets, identifier normalization, Google Sheets 20-column row, and CSV export', () => {
+  it('validates performance brackets, grade system, identifier normalization, Google Sheets 21-column row, and CSV export', () => {
     expect(getPerformanceCategory(95)).toBe('Outstanding');
     expect(getPerformanceCategory(80)).toBe('Excellent');
     expect(getPerformanceCategory(65)).toBe('Good');
     expect(getPerformanceCategory(45)).toBe('Average');
     expect(getPerformanceCategory(20)).toBe('Needs Improvement');
 
+    expect(getGradeInfo(95)).toMatchObject({ grade: 'A+', tier: 'celebration' });
+    expect(getGradeInfo(82)).toMatchObject({ grade: 'A', tier: 'celebration' });
+    expect(getGradeInfo(74)).toMatchObject({ grade: 'B+', tier: 'sparkle' });
+    expect(getGradeInfo(62)).toMatchObject({ grade: 'B', tier: 'sparkle' });
+    expect(getGradeInfo(52)).toMatchObject({ grade: 'C', tier: 'steady' });
+    expect(getGradeInfo(42)).toMatchObject({ grade: 'D', tier: 'steady' });
+    expect(getGradeInfo(25)).toMatchObject({ grade: 'F', tier: 'support' });
+
     expect(normalizeLoginIdentifier('BCA26-001')).toBe('bca26-001@meanmastery.edu');
     expect(normalizeLoginIdentifier('Teacher@College.EDU')).toBe('teacher@college.edu');
 
-    expect(SHEET_HEADERS).toHaveLength(20);
+    expect(SHEET_HEADERS).toHaveLength(21);
     const sampleResult: QuizResult = {
       id: 'res-uuid-001',
       attempt_id: 'att-uuid-001',
@@ -263,12 +272,62 @@ describe('End-to-End Simple Login & 30-Question Assessment API', () => {
     };
 
     const row = buildSheetRow(sampleResult);
-    expect(row).toHaveLength(20);
-    expect(row[16]).toBe(formatDurationSeconds(1125));
-    expect(row[19]).toBe('Synced');
+    expect(row).toHaveLength(21);
+    expect(row[13]).toBe('A');
+    expect(row[17]).toBe(formatDurationSeconds(1125));
+    expect(row[20]).toBe('Synced');
 
     const csv = exportResultsToCsv([sampleResult]);
     expect(csv.split('\n')).toHaveLength(2);
     expect(csv).toContain('Aarav Sharma');
+    expect(csv).toContain(',A,');
+  });
+
+  it('automatically syncs quiz results to Google Apps Script webhook when configured', async () => {
+    const receivedPayloads: Array<{ sheet_name: string; row: unknown[]; result: { grade: string } }> = [];
+    const hookServer = http.createServer((req, res) => {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+      });
+      req.on('end', () => {
+        receivedPayloads.push(JSON.parse(body));
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, rowNumber: 2 }));
+      });
+    });
+
+    await new Promise<void>((resolve) => hookServer.listen(0, '127.0.0.1', () => resolve()));
+    try {
+      const addr = hookServer.address() as AddressInfo;
+      const hookUrl = `http://127.0.0.1:${addr.port}/exec`;
+
+      // Configure Apps Script URL in settings as teacher
+      const setRes = await reqJson('/api/teacher/settings', {
+        method: 'PUT',
+        token: teacherToken,
+        body: {
+          teacher_invite_code: '2026',
+          google_apps_script_url: hookUrl,
+          google_sheet_name: 'ExamResults',
+        },
+      });
+      expect(setRes.status).toBe(200);
+
+      // Retry all pending/failed sync jobs -> should push 5 results to Apps Script webhook
+      const syncRes = await reqJson<{ processed: number; synced_count: number }>('/api/sheets/sync', {
+        method: 'POST',
+        token: teacherToken,
+        body: { retry_all: true },
+      });
+      expect(syncRes.status).toBe(200);
+      expect(syncRes.data.synced_count).toBe(5);
+      expect(receivedPayloads).toHaveLength(5);
+      expect(receivedPayloads[0].sheet_name).toBe('ExamResults');
+      expect(receivedPayloads[0].row).toHaveLength(21);
+      expect(receivedPayloads[0].result.grade).toBeTruthy();
+    } finally {
+      await new Promise<void>((resolve) => hookServer.close(() => resolve()));
+    }
   });
 });

@@ -94,7 +94,7 @@ export function getOrCreateJwtSecret(dataDir?: string): string {
     const seed = [
       process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || 'mean-mastery-vercel',
       process.env.VERCEL_GIT_REPO_ID || '',
-      process.env.TEACHER_INVITE_CODE || 'MEAN-TEACHER-2026',
+      process.env.TEACHER_INVITE_CODE || '2026',
     ].join('|');
     return crypto.createHash('sha256').update(seed).digest('hex');
   }

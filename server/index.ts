@@ -47,7 +47,7 @@ app.listen(port, () => {
   console.log(`[MEAN MASTERY API] Listening on http://localhost:${port}`);
   console.log(`[MEAN MASTERY DB]  SQLite database at ${dbPath}`);
   console.log(
-    `[MEAN MASTERY AUTH] Teacher Access Key: ${process.env.TEACHER_INVITE_CODE || 'MEAN-TEACHER-2026'}`
+    `[MEAN MASTERY AUTH] Teacher Access Key: ${process.env.TEACHER_INVITE_CODE || '2026'}`
   );
 });
 

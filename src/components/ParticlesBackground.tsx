@@ -50,27 +50,27 @@ export function ParticlesBackground() {
     }));
 
     const drawFrame = () => {
-      // Deep obsidian black canvas
-      ctx.fillStyle = '#040406';
+      // Luxury midnight obsidian black canvas
+      ctx.fillStyle = '#050508';
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle dark radial sheen in center-top
+      // Subtle warm crimson-gold radial aura
       const glow = ctx.createRadialGradient(
         width * 0.5,
-        height * 0.2,
-        20,
+        height * 0.16,
+        24,
         width * 0.5,
-        height * 0.2,
-        Math.max(width, height) * 0.75
+        height * 0.16,
+        Math.max(width, height) * 0.78
       );
-      glow.addColorStop(0, 'rgba(234, 88, 12, 0.07)');
-      glow.addColorStop(0.45, 'rgba(220, 38, 38, 0.03)');
+      glow.addColorStop(0, 'rgba(245, 158, 11, 0.08)');
+      glow.addColorStop(0.42, 'rgba(190, 18, 60, 0.04)');
       glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
 
       // Connection lines between nearby particles
-      const maxDist = width < 640 ? 95 : 130;
+      const maxDist = width < 640 ? 95 : 135;
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
         for (let j = i + 1; j < particles.length; j++) {
@@ -82,9 +82,9 @@ export function ParticlesBackground() {
             const lineAlpha = (1 - dist / maxDist) * 0.22;
             ctx.strokeStyle =
               a.isEmber || b.isEmber
-                ? `rgba(249, 115, 22, ${lineAlpha})`
-                : `rgba(63, 63, 70, ${lineAlpha + 0.08})`;
-            ctx.lineWidth = 0.9;
+                ? `rgba(251, 191, 36, ${lineAlpha})`
+                : `rgba(82, 82, 91, ${lineAlpha + 0.08})`;
+            ctx.lineWidth = 0.85;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -93,7 +93,7 @@ export function ParticlesBackground() {
         }
       }
 
-      // Draw black & ember particles
+      // Draw black & champagne-gold/crimson ember particles
       for (const p of particles) {
         if (!prefersReducedMotion) {
           p.x += p.vx;
@@ -107,15 +107,14 @@ export function ParticlesBackground() {
         if (p.isEmber) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(249, 115, 22, ${p.alpha * 0.75})`;
+          ctx.fillStyle = `rgba(251, 191, 36, ${p.alpha * 0.72})`;
           ctx.fill();
         } else {
-          // Dark black particle orb with subtle charcoal/ember rim
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
           ctx.fillStyle = '#0d0d12';
           ctx.fill();
-          ctx.strokeStyle = `rgba(239, 68, 68, ${p.alpha * 0.45})`;
+          ctx.strokeStyle = `rgba(244, 63, 94, ${p.alpha * 0.42})`;
           ctx.lineWidth = 1;
           ctx.stroke();
         }

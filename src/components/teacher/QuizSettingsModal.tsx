@@ -1,8 +1,37 @@
-import { X } from 'lucide-react';
+import { Check, Copy, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useToast } from '../../context/ToastContext';
 import { apiFetch } from '../../lib/api';
 import type { QuizSettings } from '../../types/database';
+
+const APPS_SCRIPT_SNIPPET = `function doPost(e) {
+  var payload = JSON.parse(e.postData.contents || '{}');
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheetName = payload.sheet_name || 'Attempts';
+  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
+  if (sheet.getLastRow() === 0 && payload.headers) {
+    sheet.appendRow(payload.headers);
+    sheet.getRange(1, 1, 1, payload.headers.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  var row = payload.row;
+  if (row && row.length) {
+    var id = String(row[0] || '');
+    var last = sheet.getLastRow();
+    if (id && last > 1) {
+      var ids = sheet.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = 0; i < ids.length; i++) {
+        if (String(ids[i][0]) === id) {
+          return ContentService.createTextOutput(JSON.stringify({ ok: true, duplicate: true, rowNumber: i + 2 }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+    }
+    sheet.appendRow(row);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, rowNumber: sheet.getLastRow() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
 
 interface QuizSettingsModalProps {
   open: boolean;
@@ -20,9 +49,11 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
   const [allowMultiple, setAllowMultiple] = useState(true);
   const [maxAttempts, setMaxAttempts] = useState(5);
   const [isQuizActive, setIsQuizActive] = useState(true);
-  const [teacherInviteCode, setTeacherInviteCode] = useState('MEAN-TEACHER-2026');
+  const [teacherInviteCode, setTeacherInviteCode] = useState('2026');
+  const [appsScriptUrl, setAppsScriptUrl] = useState('');
   const [spreadsheetId, setSpreadsheetId] = useState('');
   const [sheetName, setSheetName] = useState('Attempts');
+  const [copiedScript, setCopiedScript] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -34,12 +65,24 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
     setAllowMultiple(settings.allow_multiple_attempts);
     setMaxAttempts(settings.max_attempts_per_student);
     setIsQuizActive(settings.is_quiz_active);
-    setTeacherInviteCode(settings.teacher_invite_code ?? 'MEAN-TEACHER-2026');
+    setTeacherInviteCode(settings.teacher_invite_code ?? '2026');
+    setAppsScriptUrl(settings.google_apps_script_url ?? '');
     setSpreadsheetId(settings.google_spreadsheet_id ?? '');
     setSheetName(settings.google_sheet_name || 'Attempts');
   }, [settings]);
 
   if (!open || !settings) return null;
+
+  const handleCopyScript = async () => {
+    try {
+      await navigator.clipboard.writeText(APPS_SCRIPT_SNIPPET);
+      setCopiedScript(true);
+      notify('success', 'Apps Script copied', 'Paste into Google Sheets → Extensions → Apps Script.');
+      setTimeout(() => setCopiedScript(false), 2500);
+    } catch {
+      notify('error', 'Copy failed', 'See scripts/google-apps-script.gs in the project.');
+    }
+  };
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,7 +98,8 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
           allow_multiple_attempts: allowMultiple,
           max_attempts_per_student: maxAttempts,
           is_quiz_active: isQuizActive,
-          teacher_invite_code: teacherInviteCode.trim() || 'MEAN-TEACHER-2026',
+          teacher_invite_code: teacherInviteCode.trim() || '2026',
+          google_apps_script_url: appsScriptUrl.trim() || null,
           google_spreadsheet_id: spreadsheetId.trim() || null,
           google_sheet_name: sheetName.trim() || 'Attempts',
         },
@@ -71,14 +115,16 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+      <div className="w-full max-w-lg rounded-3xl border border-amber-500/25 bg-zinc-950 p-6 text-stone-100 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-display font-bold">Examination &amp; Faculty Settings</h3>
+          <h3 className="text-lg font-display font-bold text-fire">
+            Examination &amp; Sheet Sync Settings
+          </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-stone-400 hover:bg-white/10"
           >
             <X className="h-5 w-5" />
           </button>
@@ -87,7 +133,7 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">
+              <label className="block text-xs font-bold text-amber-300/80 mb-1">
                 Duration (minutes)
               </label>
               <input
@@ -96,12 +142,12 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
                 max={180}
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-sm text-stone-100"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">
+              <label className="block text-xs font-bold text-amber-300/80 mb-1">
                 Pass Threshold (%)
               </label>
               <input
@@ -110,12 +156,12 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
                 max={100}
                 value={passingPercentage}
                 onChange={(e) => setPassingPercentage(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-sm text-stone-100"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">
+              <label className="block text-xs font-bold text-amber-300/80 mb-1">
                 Anti-Cheat Warning Limit
               </label>
               <input
@@ -124,12 +170,12 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
                 max={20}
                 value={warningLimit}
                 onChange={(e) => setWarningLimit(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-sm text-stone-100"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">
+              <label className="block text-xs font-bold text-amber-300/80 mb-1">
                 Max Attempts / Student
               </label>
               <input
@@ -138,18 +184,18 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
                 max={50}
                 value={maxAttempts}
                 onChange={(e) => setMaxAttempts(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-sm text-stone-100"
               />
             </div>
           </div>
 
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2 pt-1 text-stone-200">
             <label className="flex items-center gap-2.5 text-sm font-medium">
               <input
                 type="checkbox"
                 checked={isQuizActive}
                 onChange={(e) => setIsQuizActive(e.target.checked)}
-                className="h-4 w-4 accent-violet-600"
+                className="h-4 w-4 accent-amber-500"
               />
               Examination is currently open for students
             </label>
@@ -158,7 +204,7 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
                 type="checkbox"
                 checked={allowMultiple}
                 onChange={(e) => setAllowMultiple(e.target.checked)}
-                className="h-4 w-4 accent-violet-600"
+                className="h-4 w-4 accent-amber-500"
               />
               Allow multiple attempts per student
             </label>
@@ -167,18 +213,18 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
                 type="checkbox"
                 checked={autoSubmitOnLimit}
                 onChange={(e) => setAutoSubmitOnLimit(e.target.checked)}
-                className="h-4 w-4 accent-violet-600"
+                className="h-4 w-4 accent-amber-500"
               />
               Auto-submit attempt when warning limit is reached
             </label>
           </div>
 
-          <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="border-t border-amber-500/20 pt-3 space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-300/80">
               Teacher Login Key
             </p>
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">
+              <label className="block text-xs font-bold text-stone-400 mb-1">
                 Teacher Access Key
               </label>
               <input
@@ -186,37 +232,66 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
                 required
                 value={teacherInviteCode}
                 onChange={(e) => setTeacherInviteCode(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono dark:border-slate-700 dark:bg-slate-800"
+                className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-xs font-mono text-stone-100"
               />
             </div>
           </div>
 
-          <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Google Sheets Destination
+          <div className="border-t border-amber-500/20 pt-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-300/80">
+                Google Apps Script (Auto Excel / Sheet Sync)
+              </p>
+              <button
+                type="button"
+                onClick={() => void handleCopyScript()}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-300 hover:bg-amber-500/20"
+              >
+                {copiedScript ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                {copiedScript ? 'Copied!' : 'Copy Apps Script'}
+              </button>
+            </div>
+            <p className="text-[11px] text-stone-400 leading-relaxed">
+              In Google Sheets → <strong>Extensions → Apps Script</strong>, paste the copied script,
+              deploy as <strong>Web app (Anyone)</strong>, and paste the <code>/exec</code> URL below.
             </p>
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">
-                Google Spreadsheet ID
+              <label className="block text-xs font-bold text-stone-400 mb-1">
+                Google Apps Script Web App URL
               </label>
               <input
-                type="text"
-                value={spreadsheetId}
-                onChange={(e) => setSpreadsheetId(e.target.value)}
-                placeholder="Paste Spreadsheet ID from docs.google.com/spreadsheets/d/<ID>/edit"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono dark:border-slate-700 dark:bg-slate-800"
+                type="url"
+                value={appsScriptUrl}
+                onChange={(e) => setAppsScriptUrl(e.target.value)}
+                placeholder="https://script.google.com/macros/s/.../exec"
+                className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-xs font-mono text-stone-100"
               />
             </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">
-                Worksheet Tab Name
-              </label>
-              <input
-                type="text"
-                value={sheetName}
-                onChange={(e) => setSheetName(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-mono dark:border-slate-700 dark:bg-slate-800"
-              />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-stone-400 mb-1">
+                  Worksheet Tab Name
+                </label>
+                <input
+                  type="text"
+                  value={sheetName}
+                  onChange={(e) => setSheetName(e.target.value)}
+                  className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-xs font-mono text-stone-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-stone-400 mb-1">
+                  Spreadsheet ID (Optional Service Acct)
+                </label>
+                <input
+                  type="text"
+                  value={spreadsheetId}
+                  onChange={(e) => setSpreadsheetId(e.target.value)}
+                  placeholder="Optional if using Apps Script"
+                  className="w-full rounded-xl border border-amber-500/25 bg-black/80 px-3 py-2 text-xs font-mono text-stone-100"
+                />
+              </div>
             </div>
           </div>
 
@@ -224,7 +299,7 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold dark:border-slate-700"
+              className="rounded-xl border border-amber-500/25 px-4 py-2 text-xs font-bold text-stone-300"
             >
               Cancel
             </button>

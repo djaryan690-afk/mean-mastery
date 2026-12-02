@@ -17,7 +17,7 @@ beforeAll(async () => {
   tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mean-mastery-vercel-test-'));
   process.env.DATA_DIR = tempDataDir;
   process.env.JWT_SECRET = 'vercel-test-jwt-secret-key-at-least-32-chars';
-  process.env.TEACHER_INVITE_CODE = 'MEAN-TEACHER-2026';
+  process.env.TEACHER_INVITE_CODE = '2026';
 
   const mod = await import('../api/index.ts');
   handler = mod.default;
@@ -95,13 +95,20 @@ describe('Vercel Serverless API Handler & Routing', () => {
     });
     expect(meResp.status).toBe(200);
 
-    // Verify invalid teacher key returns 401 (not 405)
+    // Verify invalid teacher key returns 401 (not 405) and valid key 2026 returns 200
     const badTeacherResp = await fetch(`${baseUrl}/api/auth/teacher-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ access_key: 'INVALID-KEY' }),
     });
     expect(badTeacherResp.status).toBe(401);
+
+    const goodTeacherResp = await fetch(`${baseUrl}/api/auth/teacher-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ access_key: '2026' }),
+    });
+    expect(goodTeacherResp.status).toBe(200);
   });
 
   it('supports Vercel pre-parsed req.body without hanging on express.json()', async () => {

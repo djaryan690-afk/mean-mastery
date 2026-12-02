@@ -32,7 +32,7 @@ import { QuizSettingsModal } from '../components/teacher/QuizSettingsModal';
 import { StudentDetailModal } from '../components/teacher/StudentDetailModal';
 import { useToast } from '../context/ToastContext';
 import { apiFetch } from '../lib/api';
-import { exportResultsToCsv, formatDurationSeconds, getDifficultyMeta } from '../lib/quizUtils';
+import { exportResultsToCsv, formatDurationSeconds, getDifficultyMeta, getGradeInfo } from '../lib/quizUtils';
 import type { DifficultyLevel, Profile, QuizResult, QuizSettings, SheetSyncJob } from '../types/database';
 
 interface QuestionPerfRow {
@@ -515,43 +515,50 @@ export function TeacherDashboardPage() {
                 <>
                   {/* Mobile Card View */}
                   <div className="md:hidden space-y-3">
-                    {filteredResults.map((r) => (
+                    {filteredResults.map((r) => {
+                      const gradeInfo = getGradeInfo(Number(r.percentage));
+                      return (
                       <div
                         key={r.id}
-                        className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+                        className="rounded-2xl border border-amber-500/20 bg-black/65 p-4 space-y-2.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-sm font-bold font-mono">{r.roll_number}</p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                            <p className="text-sm font-bold font-mono text-stone-100">{r.roll_number}</p>
+                            <p className="text-xs text-stone-400">
                               {r.class_semester} • {r.attempt_date}
                             </p>
                           </div>
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                              r.result_status === 'Pass'
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                            }`}
-                          >
-                            {r.total_score}/30 ({Number(r.percentage).toFixed(1)}%)
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${gradeInfo.badgeClass}`}>
+                              {gradeInfo.grade}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                r.result_status === 'Pass'
+                                  ? 'bg-emerald-500/15 text-emerald-300'
+                                  : 'bg-rose-500/15 text-rose-300'
+                              }`}
+                            >
+                              {r.total_score}/30 ({Number(r.percentage).toFixed(1)}%)
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-300">
                           <span className="font-mono">
                             L1: {r.level_1_marks} • L2: {r.level_2_marks} • L3: {r.level_3_marks}
                           </span>
                           <span>{formatDurationSeconds(r.time_taken_seconds)}</span>
                         </div>
-                        <div className="flex items-center justify-between pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
-                          <span className="text-[11px] text-slate-500">
+                        <div className="flex items-center justify-between pt-1 border-t border-amber-500/15">
+                          <span className="text-[11px] text-stone-400">
                             Alerts: {r.suspicious_activity_count} • Sheet: {r.google_sheets_sync_status}
                           </span>
                           <div className="flex items-center gap-3 text-xs">
                             <button
                               type="button"
                               onClick={() => setSelectedResult(r)}
-                              className="font-bold text-violet-600 dark:text-cyan-400"
+                              className="font-bold text-amber-300"
                             >
                               Inspect
                             </button>
@@ -560,7 +567,7 @@ export function TeacherDashboardPage() {
                                 type="button"
                                 onClick={() => void handleRetrySingleSheet(r.id)}
                                 disabled={syncingResultId === r.id}
-                                className="font-bold text-emerald-600 disabled:opacity-50"
+                                className="font-bold text-emerald-400 disabled:opacity-50"
                               >
                                 {syncingResultId === r.id ? 'Syncing...' : 'Retry'}
                               </button>
@@ -568,14 +575,14 @@ export function TeacherDashboardPage() {
                           </div>
                         </div>
                       </div>
-                    ))}
+                    );})}
                   </div>
 
                   {/* Desktop Table View */}
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500 dark:border-slate-800">
+                      <tr className="border-b border-amber-500/20 text-[11px] font-bold uppercase text-amber-300/80">
                         <th className="py-3 pr-3">Student</th>
                         <th className="py-3 pr-3">Roll No</th>
                         <th className="py-3 pr-3">Class</th>
@@ -584,6 +591,7 @@ export function TeacherDashboardPage() {
                         <th className="py-3 pr-3">L1/L2/L3</th>
                         <th className="py-3 pr-3">Total</th>
                         <th className="py-3 pr-3">%</th>
+                        <th className="py-3 pr-3">Grade</th>
                         <th className="py-3 pr-3">Time</th>
                         <th className="py-3 pr-3">Alerts</th>
                         <th className="py-3 pr-3">Status</th>
@@ -591,10 +599,12 @@ export function TeacherDashboardPage() {
                         <th className="py-3">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {filteredResults.map((r) => (
-                        <tr key={r.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                          <td className="py-3 pr-3 font-semibold">{r.student_name}</td>
+                    <tbody className="divide-y divide-amber-500/10">
+                      {filteredResults.map((r) => {
+                        const gradeInfo = getGradeInfo(Number(r.percentage));
+                        return (
+                        <tr key={r.id} className="hover:bg-amber-500/5">
+                          <td className="py-3 pr-3 font-semibold text-stone-100">{r.student_name}</td>
                           <td className="py-3 pr-3 font-mono">{r.roll_number}</td>
                           <td className="py-3 pr-3">{r.class_semester}</td>
                           <td className="py-3 pr-3 font-mono text-[11px]">{r.attempt_id.slice(0, 8)}</td>
@@ -604,6 +614,11 @@ export function TeacherDashboardPage() {
                           </td>
                           <td className="py-3 pr-3 font-bold">{r.total_score}/30</td>
                           <td className="py-3 pr-3 font-bold">{Number(r.percentage).toFixed(1)}%</td>
+                          <td className="py-3 pr-3">
+                            <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${gradeInfo.badgeClass}`}>
+                              {gradeInfo.grade}
+                            </span>
+                          </td>
                           <td className="py-3 pr-3">{formatDurationSeconds(r.time_taken_seconds)}</td>
                           <td className="py-3 pr-3">
                             <span
@@ -662,7 +677,8 @@ export function TeacherDashboardPage() {
                             </div>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/Layout';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useExamAntiCheat } from '../hooks/useExamAntiCheat';
 import { formatCountdown, getDifficultyMeta } from '../lib/quizUtils';
@@ -44,11 +45,13 @@ interface StartQuizResponse {
 
 export function QuizPage() {
   const navigate = useNavigate();
+  const { profile } = useAuth();
   const { notify } = useToast();
 
   const [loading, setLoading] = useState(true);
   const [initError, setInitError] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [privacyShieldReason, setPrivacyShieldReason] = useState<string | null>(null);
 
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
   const [questions, setQuestions] = useState<SanitizedAttemptQuestion[]>([]);
@@ -214,6 +217,9 @@ export function QuizPage() {
       );
       navigate(`/result/${result.attempt_id}`, { replace: true });
     },
+    onPrivacyShield: (reason) => {
+      setPrivacyShieldReason(reason);
+    },
   });
 
   const handleSelectOption = async (optionKey: OptionKey) => {
@@ -307,11 +313,28 @@ export function QuizPage() {
   return (
     <Layout hideNav>
       <div
-        className="exam-protected min-h-screen flex flex-col bg-transparent"
+        className={`exam-protected relative min-h-screen flex flex-col bg-transparent ${
+          privacyShieldReason ? 'blur-xl select-none pointer-events-none' : ''
+        }`}
         onCopy={(e) => e.preventDefault()}
+        onCut={(e) => e.preventDefault()}
         onPaste={(e) => e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
         onContextMenu={(e) => e.preventDefault()}
       >
+        {/* Dynamic Security Watermark Overlay (Discourages Screenshots & Photos) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-10 overflow-hidden opacity-[0.045] select-none"
+        >
+          <div className="grid grid-cols-3 gap-12 -rotate-12 scale-125 py-12">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="font-mono text-xs font-bold tracking-widest text-amber-200 whitespace-nowrap">
+                {profile?.roll_number ?? 'STUDENT'} • {profile?.class_semester ?? ''} • NO SCREENSHOTS
+              </div>
+            ))}
+          </div>
+        </div>
         {/* Top Exam Bar */}
         <header className="sticky top-0 z-30 border-b border-orange-500/20 bg-black/85 px-3 py-2.5 sm:px-4 sm:py-3 backdrop-blur-lg">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3">
@@ -697,6 +720,27 @@ export function QuizPage() {
           </div>
         )}
       </div>
+
+      {/* Anti-Screenshot / Focus-Loss Blackout Shield */}
+      {privacyShieldReason && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black p-6 text-center">
+          <div className="max-w-md space-y-4 rounded-3xl border border-rose-500/40 bg-zinc-950 p-7 shadow-2xl">
+            <ShieldAlert className="mx-auto h-12 w-12 text-rose-400" />
+            <h2 className="text-xl font-display font-bold text-fire">Screen Protected</h2>
+            <p className="text-sm text-stone-300 leading-relaxed">{privacyShieldReason}</p>
+            <p className="text-xs text-amber-300/80">
+              Screenshots, screen recording, printing, and tab switching are restricted and logged.
+            </p>
+            <button
+              type="button"
+              onClick={() => setPrivacyShieldReason(null)}
+              className="w-full rounded-2xl gradient-brand py-3 text-sm font-bold text-white shadow-lg"
+            >
+              Return to Examination
+            </button>
+          </div>
+        </div>
+      )}
     </Layout>
   );
 }

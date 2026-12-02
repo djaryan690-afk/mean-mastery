@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
-import { formatDurationSeconds, getCategoryStyles } from '../lib/quizUtils';
+import { formatDurationSeconds, getCategoryStyles, getGradeInfo } from '../lib/quizUtils';
 import type { QuizAttempt, QuizResult, QuizSettings } from '../types/database';
 
 export function StudentHomePage() {
@@ -186,15 +186,19 @@ export function StudentHomePage() {
             <div className="space-y-3">
               {results.map((res) => {
                 const styles = getCategoryStyles(res.performance_category);
+                const gradeInfo = getGradeInfo(Number(res.percentage));
                 return (
                   <div
                     key={res.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-orange-500/20 bg-black/60 p-4"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-amber-500/20 bg-black/65 p-4"
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-orange-50">
+                        <span className="text-sm font-bold text-stone-50">
                           Score: {res.total_score}/30 ({Number(res.percentage).toFixed(1)}%)
+                        </span>
+                        <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${gradeInfo.badgeClass}`}>
+                          Grade {gradeInfo.grade}
                         </span>
                         <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${styles.badge}`}>
                           {res.performance_category}

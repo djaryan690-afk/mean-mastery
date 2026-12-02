@@ -40,6 +40,7 @@ export interface QuizSettings {
   teacher_invite_code?: string;
   google_spreadsheet_id: string | null;
   google_sheet_name: string;
+  google_apps_script_url?: string | null;
   updated_at: string;
 }
 

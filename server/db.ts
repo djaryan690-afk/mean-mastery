@@ -59,9 +59,10 @@ export function initDatabase(dbPath: string): DatabaseSync {
       allow_multiple_attempts INTEGER NOT NULL DEFAULT 1,
       max_attempts_per_student INTEGER NOT NULL DEFAULT 5 CHECK (max_attempts_per_student BETWEEN 1 AND 50),
       is_quiz_active INTEGER NOT NULL DEFAULT 1,
-      teacher_invite_code TEXT NOT NULL DEFAULT 'MEAN-TEACHER-2026',
+      teacher_invite_code TEXT NOT NULL DEFAULT '2026',
       google_spreadsheet_id TEXT,
       google_sheet_name TEXT NOT NULL DEFAULT 'Attempts',
+      google_apps_script_url TEXT,
       updated_by TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
@@ -186,6 +187,12 @@ export function initDatabase(dbPath: string): DatabaseSync {
     );
   `);
 
+  // Ensure schema upgrades for existing databases
+  const settingsCols = db.prepare('PRAGMA table_info(quiz_settings)').all() as Array<{ name: string }>;
+  if (!settingsCols.some((c) => c.name === 'google_apps_script_url')) {
+    db.exec('ALTER TABLE quiz_settings ADD COLUMN google_apps_script_url TEXT;');
+  }
+
   seedDefaults(db);
   return db;
 }
@@ -194,23 +201,33 @@ function seedDefaults(db: DatabaseSync): void {
   const now = new Date().toISOString();
 
   // 1. Seed default quiz_settings
-  const existingSettings = db.prepare('SELECT id FROM quiz_settings LIMIT 1').get();
+  const existingSettings = db
+    .prepare('SELECT id, teacher_invite_code FROM quiz_settings LIMIT 1')
+    .get() as { id: string; teacher_invite_code: string } | undefined;
   if (!existingSettings) {
-    const inviteCode = process.env.TEACHER_INVITE_CODE?.trim() || 'MEAN-TEACHER-2026';
+    const inviteCode = process.env.TEACHER_INVITE_CODE?.trim() || '2026';
     db.prepare(`
       INSERT INTO quiz_settings (
         id, title, duration_minutes, passing_percentage, warning_limit,
         auto_submit_on_warning_limit, allow_multiple_attempts, max_attempts_per_student,
         is_quiz_active, teacher_invite_code, google_spreadsheet_id, google_sheet_name,
-        created_at, updated_at
-      ) VALUES (?, ?, 30, 40, 3, 0, 1, 5, 1, ?, ?, 'Attempts', ?, ?)
+        google_apps_script_url, created_at, updated_at
+      ) VALUES (?, ?, 30, 40, 3, 0, 1, 5, 1, ?, ?, 'Attempts', ?, ?, ?)
     `).run(
       '00000000-0000-4000-8000-000000000001',
       'MEAN MASTERY — Arithmetic Mean Assessment',
       inviteCode,
       process.env.GOOGLE_SPREADSHEET_ID?.trim() || null,
+      process.env.GOOGLE_APPS_SCRIPT_URL?.trim() || null,
       now,
       now
+    );
+  } else if (existingSettings.teacher_invite_code === 'MEAN-TEACHER-2026') {
+    const updatedKey = process.env.TEACHER_INVITE_CODE?.trim() || '2026';
+    db.prepare('UPDATE quiz_settings SET teacher_invite_code = ?, updated_at = ? WHERE id = ?').run(
+      updatedKey,
+      now,
+      existingSettings.id
     );
   }
 
