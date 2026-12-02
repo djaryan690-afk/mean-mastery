@@ -88,11 +88,13 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-[#050508] text-slate-50 flex flex-col justify-between px-4 py-5 sm:px-6">
+    <div className="min-h-screen relative overflow-hidden bg-transparent text-slate-50 flex flex-col justify-between px-4 py-5 sm:px-6">
       <ParticlesBackground />
 
       <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between">
-        <BrandLogo size="md" showTagline />
+        <div className="rounded-2xl border border-white/15 bg-zinc-950/80 px-4 py-2 backdrop-blur-md shadow-lg">
+          <BrandLogo size="md" showTagline />
+        </div>
       </div>
 
       <div className="relative z-10 mx-auto my-4 sm:my-8 grid w-full max-w-6xl grid-cols-1 items-center gap-6 lg:gap-8 lg:grid-cols-12">
@@ -101,7 +103,7 @@ export function LoginPage() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="order-2 lg:order-1 lg:col-span-7 space-y-5 sm:space-y-6"
+          className="order-2 lg:order-1 lg:col-span-7 space-y-5 sm:space-y-6 rounded-3xl border border-white/15 bg-zinc-950/80 p-6 sm:p-8 backdrop-blur-xl shadow-2xl"
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold text-emerald-300">
             <Sparkles className="h-3.5 w-3.5 text-blue-400" />
@@ -300,8 +302,10 @@ export function LoginPage() {
         </motion.div>
       </div>
 
-      <footer className="relative z-10 mx-auto w-full max-w-6xl text-center text-xs text-slate-500">
-        MEAN MASTERY • Simple Arithmetic Mean Quiz
+      <footer className="relative z-10 mx-auto w-full max-w-6xl text-center">
+        <span className="inline-block rounded-full border border-white/15 bg-zinc-950/75 px-4 py-1.5 text-xs text-slate-200 backdrop-blur">
+          MEAN MASTERY • Simple Arithmetic Mean Quiz
+        </span>
       </footer>
     </div>
   );

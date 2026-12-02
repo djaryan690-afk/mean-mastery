@@ -43,7 +43,7 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#050508] text-slate-50">
+    <div className="relative min-h-screen flex flex-col bg-transparent text-slate-50">
       <ParticlesBackground />
       <PwaInstallPrompt />
 

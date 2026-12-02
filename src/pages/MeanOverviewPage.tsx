@@ -227,11 +227,11 @@ export function MeanOverviewPage() {
 
         {/* Interactive Daily-Life Examples (7 Scenarios) */}
         <section className="space-y-4">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-display font-bold">
+          <div className="rounded-2xl border border-white/15 bg-zinc-950/80 p-4 backdrop-blur-md">
+            <h2 className="text-xl sm:text-2xl font-display font-bold text-fire">
               Daily-Life Applications of Arithmetic Mean
             </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-slate-300">
               Select any real-life card below to inspect how the mean is computed step by step.
             </p>
           </div>
@@ -353,9 +353,11 @@ export function MeanOverviewPage() {
 
         {/* 3 Step-by-Step Solved Examples */}
         <section className="space-y-4">
-          <h2 className="text-xl sm:text-2xl font-display font-bold">
-            Step-by-Step Solved Examples
-          </h2>
+          <div className="inline-block rounded-2xl border border-white/15 bg-zinc-950/80 px-4 py-2.5 backdrop-blur-md">
+            <h2 className="text-xl sm:text-2xl font-display font-bold text-fire">
+              Step-by-Step Solved Examples
+            </h2>
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {SOLVED_EXAMPLES.map((ex, idx) => {
               const stepCount = revealedSteps[idx] ?? 1;

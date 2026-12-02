@@ -223,7 +223,7 @@ export function ResultPage() {
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <Link
             to={profile?.role === 'student' ? '/dashboard' : '/teacher'}
-            className="inline-flex items-center gap-2 text-sm font-bold text-blue-300 hover:text-blue-200"
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-zinc-950/80 px-4 py-2.5 text-sm font-bold text-blue-300 hover:text-blue-200 backdrop-blur-md shadow-sm"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Dashboard

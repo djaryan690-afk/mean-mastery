@@ -278,7 +278,7 @@ export function TeacherDashboardPage() {
     <Layout>
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
         {/* Header Bar */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-white/15 bg-zinc-950/80 p-5 backdrop-blur-md shadow-lg">
           <div>
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-fire">
               Instructor Analytics Dashboard

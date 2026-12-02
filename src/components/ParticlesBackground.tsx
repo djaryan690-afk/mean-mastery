@@ -6,12 +6,9 @@ interface Particle {
   vx: number;
   vy: number;
   radius: number;
-  isEmber: boolean;
-  colorIdx: number;
+  isSolidBlack: boolean;
   alpha: number;
 }
-
-const EMBER_RGB = ['59, 130, 246', '16, 185, 129', '239, 68, 68'];
 
 export function ParticlesBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -41,40 +38,59 @@ export function ParticlesBackground() {
     resize();
     window.addEventListener('resize', resize);
 
-    const count = width < 640 ? 42 : 74;
+    const count = width < 640 ? 44 : 78;
     const particles: Particle[] = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45 - 0.08,
-      radius: idx % 4 === 0 ? Math.random() * 6 + 3.5 : Math.random() * 3 + 1.5,
-      isEmber: idx % 4 === 0,
-      colorIdx: idx % 3,
-      alpha: Math.random() * 0.45 + 0.35,
+      vx: (Math.random() - 0.5) * 0.48,
+      vy: (Math.random() - 0.5) * 0.48 - 0.08,
+      radius: idx % 4 === 0 ? Math.random() * 6.5 + 3.5 : Math.random() * 3.5 + 1.8,
+      isSolidBlack: idx % 3 !== 0,
+      alpha: Math.random() * 0.45 + 0.45,
     }));
 
     const drawFrame = () => {
-      // Deep obsidian black canvas
-      ctx.fillStyle = '#050508';
+      // Smooth White -> Green -> Yellow -> Blue gradient shade backdrop
+      const baseGrad = ctx.createLinearGradient(0, 0, width, height);
+      baseGrad.addColorStop(0, '#f8fafc'); // Crisp White
+      baseGrad.addColorStop(0.34, '#10b981'); // Emerald Green
+      baseGrad.addColorStop(0.68, '#facc15'); // Golden Yellow
+      baseGrad.addColorStop(1, '#1d4ed8'); // Royal Blue
+      ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle Blue, Green & Red radial aura
-      const glow = ctx.createRadialGradient(
-        width * 0.5,
-        height * 0.16,
-        24,
-        width * 0.5,
-        height * 0.16,
-        Math.max(width, height) * 0.78
+      // Soft multi-color mesh depth overlays so shades blend smoothly
+      const topWhiteGlow = ctx.createRadialGradient(
+        width * 0.12,
+        height * 0.12,
+        10,
+        width * 0.12,
+        height * 0.12,
+        Math.max(width, height) * 0.55
       );
-      glow.addColorStop(0, 'rgba(37, 99, 235, 0.08)');
-      glow.addColorStop(0.45, 'rgba(16, 185, 129, 0.05)');
-      glow.addColorStop(0.75, 'rgba(239, 68, 68, 0.03)');
-      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = glow;
+      topWhiteGlow.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+      topWhiteGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = topWhiteGlow;
       ctx.fillRect(0, 0, width, height);
 
-      // Connection lines between nearby particles
+      const bottomBlueGlow = ctx.createRadialGradient(
+        width * 0.88,
+        height * 0.88,
+        20,
+        width * 0.88,
+        height * 0.88,
+        Math.max(width, height) * 0.65
+      );
+      bottomBlueGlow.addColorStop(0, 'rgba(30, 64, 175, 0.45)');
+      bottomBlueGlow.addColorStop(1, 'rgba(30, 64, 175, 0)');
+      ctx.fillStyle = bottomBlueGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle dark scrim so foreground UI stays balanced & legible
+      ctx.fillStyle = 'rgba(5, 5, 10, 0.22)';
+      ctx.fillRect(0, 0, width, height);
+
+      // Connecting lines between nearby black particles
       const maxDist = width < 640 ? 95 : 135;
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
@@ -84,13 +100,9 @@ export function ParticlesBackground() {
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
           if (dist < maxDist) {
-            const lineAlpha = (1 - dist / maxDist) * 0.22;
-            const rgb = EMBER_RGB[a.colorIdx];
-            ctx.strokeStyle =
-              a.isEmber || b.isEmber
-                ? `rgba(${rgb}, ${lineAlpha})`
-                : `rgba(82, 82, 91, ${lineAlpha + 0.08})`;
-            ctx.lineWidth = 0.85;
+            const lineAlpha = (1 - dist / maxDist) * 0.28;
+            ctx.strokeStyle = `rgba(9, 9, 14, ${lineAlpha})`;
+            ctx.lineWidth = 0.9;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -99,7 +111,7 @@ export function ParticlesBackground() {
         }
       }
 
-      // Draw black & blue/green/red ember particles
+      // Draw animated black particles
       for (const p of particles) {
         if (!prefersReducedMotion) {
           p.x += p.vx;
@@ -110,18 +122,15 @@ export function ParticlesBackground() {
           if (p.y > height + 12) p.y = -12;
         }
 
-        const rgb = EMBER_RGB[p.colorIdx];
-        if (p.isEmber) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${p.alpha * 0.78})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        if (p.isSolidBlack) {
+          ctx.fillStyle = `rgba(9, 9, 14, ${p.alpha})`;
           ctx.fill();
         } else {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = '#0d0d12';
+          ctx.fillStyle = 'rgba(9, 9, 14, 0.72)';
           ctx.fill();
-          ctx.strokeStyle = `rgba(${rgb}, ${p.alpha * 0.42})`;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
