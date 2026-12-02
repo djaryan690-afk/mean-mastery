@@ -336,7 +336,7 @@ export function QuizPage() {
           </div>
         </div>
         {/* Top Exam Bar */}
-        <header className="sticky top-0 z-30 border-b border-orange-500/20 bg-black/85 px-3 py-2.5 sm:px-4 sm:py-3 backdrop-blur-lg">
+        <header className="sticky top-0 z-30 border-b border-blue-500/25 bg-black/85 px-3 py-2.5 sm:px-4 sm:py-3 backdrop-blur-lg">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="h-9 w-9 shrink-0 rounded-xl gradient-brand flex items-center justify-center text-white font-display font-bold text-sm shadow">
@@ -435,7 +435,7 @@ export function QuizPage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -12 }}
                 transition={{ duration: 0.18 }}
-                className="rounded-3xl border border-orange-500/25 bg-zinc-950/85 p-4 sm:p-8 shadow-2xl shadow-red-950/30 backdrop-blur"
+                className="rounded-3xl border border-blue-500/25 bg-zinc-950/85 p-4 sm:p-8 shadow-2xl shadow-blue-950/30 backdrop-blur"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -481,24 +481,24 @@ export function QuizPage() {
                         onClick={() => void handleSelectOption(opt.key)}
                         className={`group flex min-h-[54px] items-center gap-3.5 sm:gap-4 rounded-2xl border-2 p-3.5 sm:p-4 text-left active:scale-[0.99] transition ${
                           isSelected
-                            ? 'border-orange-500 bg-orange-500/15 shadow-md shadow-orange-950/40'
-                            : 'border-orange-500/20 bg-black/60 hover:border-orange-400/50 hover:bg-zinc-900/80'
+                            ? 'border-emerald-400 bg-emerald-500/15 shadow-md shadow-emerald-950/40'
+                            : 'border-blue-500/25 bg-black/60 hover:border-blue-400/60 hover:bg-zinc-900/80'
                         }`}
                       >
                         <span
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold transition ${
                             isSelected
                               ? 'gradient-brand text-white shadow'
-                              : 'bg-zinc-900 text-orange-300 border border-orange-500/25 group-hover:border-orange-400'
+                              : 'bg-zinc-900 text-blue-300 border border-blue-500/30 group-hover:border-blue-400'
                           }`}
                         >
                           {opt.key}
                         </span>
-                        <span className="flex-1 text-sm sm:text-base font-medium text-orange-50">
+                        <span className="flex-1 text-sm sm:text-base font-medium text-slate-50">
                           {opt.text}
                         </span>
                         {isSelected && (
-                          <CheckCircle2 className="h-5 w-5 text-orange-400 shrink-0" />
+                          <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                         )}
                       </button>
                     );
@@ -620,7 +620,7 @@ export function QuizPage() {
         </div>
 
         {/* Sticky Mobile Bottom Controls */}
-        <div className="lg:hidden sticky bottom-0 z-20 border-t border-orange-500/20 bg-black/90 px-3 pt-2.5 pb-safe backdrop-blur">
+        <div className="lg:hidden sticky bottom-0 z-20 border-t border-blue-500/25 bg-black/90 px-3 pt-2.5 pb-safe backdrop-blur">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
             <button
               type="button"

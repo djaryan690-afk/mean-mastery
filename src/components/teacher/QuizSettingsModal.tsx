@@ -116,7 +116,7 @@ export function QuizSettingsModal({ open, settings, onClose, onSaved }: QuizSett
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="w-full max-w-lg rounded-3xl border border-amber-500/25 bg-zinc-950 p-6 text-stone-100 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg rounded-3xl border border-blue-500/30 bg-zinc-950 p-6 text-slate-100 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-display font-bold text-fire">
             Examination &amp; Sheet Sync Settings

@@ -60,7 +60,7 @@ export function StudentHomePage() {
         <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl gradient-brand p-6 sm:p-8 text-white shadow-2xl shadow-red-950/40"
+          className="relative overflow-hidden rounded-3xl gradient-brand p-6 sm:p-8 text-white shadow-2xl shadow-blue-950/50"
         >
           <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2.5 max-w-2xl">
@@ -110,65 +110,65 @@ export function StudentHomePage() {
         </motion.section>
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-orange-500/20 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
+          <div className="rounded-2xl border border-emerald-500/25 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-orange-300/80">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-300/85">
                 Learning Guide
               </span>
               <CheckCircle2
-                className={`h-5 w-5 ${overviewDone ? 'text-orange-400' : 'text-orange-400/50'}`}
+                className={`h-5 w-5 ${overviewDone ? 'text-emerald-400' : 'text-emerald-400/60'}`}
               />
             </div>
             <p className="mt-2 text-xl font-display font-bold text-fire">
               {overviewDone ? 'Overview Completed' : 'Ready Anytime'}
             </p>
-            <p className="mt-1 text-xs text-orange-200/70">
+            <p className="mt-1 text-xs text-slate-400">
               Daily-life solved examples for Arithmetic Mean
             </p>
           </div>
 
-          <div className="rounded-2xl border border-orange-500/20 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
+          <div className="rounded-2xl border border-blue-500/25 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-orange-300/80">
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-300/85">
                 Best Score
               </span>
-              <Trophy className="h-5 w-5 text-orange-400" />
+              <Trophy className="h-5 w-5 text-blue-400" />
             </div>
             <p className="mt-2 text-xl font-display font-bold text-fire">
               {bestResult ? `${bestResult.total_score} / 30` : 'No attempts yet'}
             </p>
-            <p className="mt-1 text-xs text-orange-200/70">
+            <p className="mt-1 text-xs text-slate-400">
               {bestResult
                 ? `${Number(bestResult.percentage).toFixed(1)}% • ${bestResult.performance_category}`
                 : 'Complete a quiz to unlock analytics'}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-orange-500/20 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
+          <div className="rounded-2xl border border-rose-500/25 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-orange-300/80">
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-300/85">
                 Exam Format
               </span>
-              <Clock className="h-5 w-5 text-red-400" />
+              <Clock className="h-5 w-5 text-rose-400" />
             </div>
             <p className="mt-2 text-xl font-display font-bold text-fire">
               30 Qs • {settings?.duration_minutes ?? 30} Mins
             </p>
-            <p className="mt-1 text-xs text-orange-200/70">
+            <p className="mt-1 text-xs text-slate-400">
               10 Level 1 + 10 Level 2 + 10 Level 3
             </p>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-orange-500/20 bg-zinc-950/80 p-6 shadow-sm backdrop-blur">
+        <section className="rounded-3xl border border-blue-500/25 bg-zinc-950/80 p-6 shadow-sm backdrop-blur">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-display font-bold text-fire">Your Examination Attempts</h2>
-              <p className="text-xs text-orange-200/70">
+              <p className="text-xs text-slate-400">
                 Only your personal records are visible here.
               </p>
             </div>
-            <Award className="h-5 w-5 text-orange-400" />
+            <Award className="h-5 w-5 text-emerald-400" />
           </div>
 
           {loading ? (

@@ -184,18 +184,18 @@ export function MeanOverviewPage() {
         <motion.section
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-orange-500/25 bg-zinc-950/85 p-6 sm:p-8 shadow-xl shadow-red-950/30 backdrop-blur"
+          className="rounded-3xl border border-blue-500/25 bg-zinc-950/85 p-6 sm:p-8 shadow-xl shadow-blue-950/30 backdrop-blur"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-orange-500/15 border border-orange-500/30 px-3.5 py-1 text-xs font-bold text-orange-300">
-                <BookOpen className="h-3.5 w-3.5 text-red-400" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/15 border border-blue-500/30 px-3.5 py-1 text-xs font-bold text-blue-300">
+                <BookOpen className="h-3.5 w-3.5 text-emerald-400" />
                 Pre-Assessment Interactive Concept Module
               </div>
               <h1 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-fire">
                 Understanding Arithmetic Mean
               </h1>
-              <p className="text-base sm:text-lg text-orange-100/85 leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
                 <strong>Arithmetic Mean</strong> is the average value of a given set of
                 observations. It represents a single central value that summarizes the entire data
                 set evenly.
@@ -203,7 +203,7 @@ export function MeanOverviewPage() {
             </div>
 
             {/* Formula Presentation */}
-            <div className="rounded-3xl gradient-brand p-6 text-white shadow-xl shadow-red-950/40 lg:min-w-[340px]">
+            <div className="rounded-3xl gradient-brand p-6 text-white shadow-xl shadow-blue-950/40 lg:min-w-[340px]">
               <p className="text-xs font-bold uppercase tracking-widest text-white/80">
                 Core Formula
               </p>

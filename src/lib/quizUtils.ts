@@ -152,19 +152,19 @@ export function getDifficultyMeta(level: DifficultyLevel): {
       return {
         label: 'Level 1 — Beginner',
         shortLabel: 'L1 Beginner',
-        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
       };
     case 2:
       return {
         label: 'Level 2 — Intermediate',
         shortLabel: 'L2 Intermediate',
-        badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/35',
+        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
       };
     case 3:
       return {
         label: 'Level 3 — Advanced',
         shortLabel: 'L3 Advanced',
-        badgeClass: 'bg-red-500/15 text-red-300 border-red-500/35',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
       };
   }
 }

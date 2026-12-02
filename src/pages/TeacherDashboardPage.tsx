@@ -283,7 +283,7 @@ export function TeacherDashboardPage() {
             <h1 className="text-2xl sm:text-3xl font-display font-bold text-fire">
               Instructor Analytics Dashboard
             </h1>
-            <p className="text-xs sm:text-sm text-orange-200/75">
+            <p className="text-xs sm:text-sm text-slate-300">
               Real-time examination telemetry, student management, and Google Sheets automation.
             </p>
           </div>
@@ -300,18 +300,18 @@ export function TeacherDashboardPage() {
 
             <Link
               to="/teacher/questions"
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-orange-500/25 bg-zinc-950/85 px-4 py-2.5 text-xs font-bold text-orange-100 shadow-sm hover:bg-orange-500/15 transition"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-500/30 bg-zinc-950/85 px-4 py-2.5 text-xs font-bold text-slate-100 shadow-sm hover:bg-blue-500/15 transition"
             >
-              <BookOpen className="h-4 w-4 text-orange-400" />
+              <BookOpen className="h-4 w-4 text-emerald-400" />
               Manage Questions
             </Link>
 
             <button
               type="button"
               onClick={() => setShowSettingsModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-orange-500/25 bg-zinc-950/85 px-4 py-2.5 text-xs font-bold text-orange-100 shadow-sm hover:bg-orange-500/15 transition"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-blue-500/30 bg-zinc-950/85 px-4 py-2.5 text-xs font-bold text-slate-100 shadow-sm hover:bg-blue-500/15 transition"
             >
-              <Settings className="h-4 w-4 text-orange-400" />
+              <Settings className="h-4 w-4 text-rose-400" />
               Quiz Settings
             </button>
           </div>
@@ -320,32 +320,32 @@ export function TeacherDashboardPage() {
         {/* 7 Overview Cards */}
         <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
           {[
-            { label: 'Students', value: overviewStats.totalStudents, icon: Users, color: 'text-orange-400' },
-            { label: 'Attempts', value: overviewStats.totalAttempts, icon: BarChart3, color: 'text-red-400' },
-            { label: 'Avg Score', value: `${overviewStats.avgScore}/30`, icon: Award, color: 'text-amber-400' },
+            { label: 'Students', value: overviewStats.totalStudents, icon: Users, color: 'text-blue-400' },
+            { label: 'Attempts', value: overviewStats.totalAttempts, icon: BarChart3, color: 'text-emerald-400' },
+            { label: 'Avg Score', value: `${overviewStats.avgScore}/30`, icon: Award, color: 'text-blue-300' },
             { label: 'Highest', value: `${overviewStats.highestScore}/30`, icon: TrendingUp, color: 'text-emerald-400' },
             { label: 'Lowest', value: `${overviewStats.lowestScore}/30`, icon: TrendingDown, color: 'text-rose-400' },
             { label: 'Pass Rate', value: `${overviewStats.passPct}%`, icon: CheckCircle2, color: 'text-emerald-400' },
-            { label: 'Not Attempted', value: overviewStats.notAttemptedCount, icon: AlertTriangle, color: 'text-orange-400' },
+            { label: 'Not Attempted', value: overviewStats.notAttemptedCount, icon: AlertTriangle, color: 'text-rose-400' },
           ].map((card) => {
             const Icon = card.icon;
             return (
               <div
                 key={card.label}
-                className="rounded-2xl border border-orange-500/20 bg-zinc-950/80 p-4 shadow-sm backdrop-blur"
+                className="rounded-2xl border border-blue-500/20 bg-zinc-950/80 p-4 shadow-sm backdrop-blur"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase text-orange-300/75">{card.label}</span>
+                  <span className="text-[11px] font-bold uppercase text-slate-400">{card.label}</span>
                   <Icon className={`h-4 w-4 ${card.color}`} />
                 </div>
-                <p className="mt-2 text-xl font-display font-bold text-orange-50">{card.value}</p>
+                <p className="mt-2 text-xl font-display font-bold text-slate-50">{card.value}</p>
               </div>
             );
           })}
         </section>
 
         {/* Google Sheets Sync Status Panel */}
-        <section className="rounded-3xl border border-orange-500/20 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
+        <section className="rounded-3xl border border-emerald-500/25 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-start gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0">
@@ -392,7 +392,7 @@ export function TeacherDashboardPage() {
 
         {/* Charts */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="rounded-3xl border border-orange-500/20 bg-zinc-950/80 p-6 shadow-sm backdrop-blur">
+          <div className="rounded-3xl border border-blue-500/25 bg-zinc-950/80 p-6 shadow-sm backdrop-blur">
             <h2 className="text-base font-display font-bold text-fire mb-4">Level-Wise Class Average (out of 10)</h2>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -411,7 +411,7 @@ export function TeacherDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-orange-500/20 bg-zinc-950/80 p-6 shadow-sm backdrop-blur">
+          <div className="rounded-3xl border border-blue-500/25 bg-zinc-950/80 p-6 shadow-sm backdrop-blur">
             <h2 className="text-base font-display font-bold text-fire mb-4">Performance Category Distribution</h2>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -432,7 +432,7 @@ export function TeacherDashboardPage() {
         </section>
 
         {/* Tabs */}
-        <section className="rounded-3xl border border-orange-500/20 bg-zinc-950/80 p-5 sm:p-6 shadow-sm backdrop-blur space-y-5">
+        <section className="rounded-3xl border border-blue-500/25 bg-zinc-950/80 p-5 sm:p-6 shadow-sm backdrop-blur space-y-5">
           <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto border-b border-slate-200 pb-4 dark:border-slate-800">
             {(
               [

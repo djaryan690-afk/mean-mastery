@@ -212,9 +212,9 @@ export function ResultPage() {
   const levelInsights = getLevelStrengthsAnalysis(result);
 
   const chartData = [
-    { level: 'Level 1 (Beginner)', score: result.level_1_marks, fill: '#fbbf24' },
-    { level: 'Level 2 (Intermediate)', score: result.level_2_marks, fill: '#f97316' },
-    { level: 'Level 3 (Advanced)', score: result.level_3_marks, fill: '#f43f5e' },
+    { level: 'Level 1 (Beginner)', score: result.level_1_marks, fill: '#10b981' },
+    { level: 'Level 2 (Intermediate)', score: result.level_2_marks, fill: '#3b82f6' },
+    { level: 'Level 3 (Advanced)', score: result.level_3_marks, fill: '#ef4444' },
   ];
 
   return (
@@ -223,7 +223,7 @@ export function ResultPage() {
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <Link
             to={profile?.role === 'student' ? '/dashboard' : '/teacher'}
-            className="inline-flex items-center gap-2 text-sm font-bold text-orange-300 hover:text-orange-200"
+            className="inline-flex items-center gap-2 text-sm font-bold text-blue-300 hover:text-blue-200"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Dashboard
@@ -232,7 +232,7 @@ export function ResultPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-2xl border border-orange-500/25 bg-zinc-950/85 px-4 py-2.5 text-xs font-bold text-orange-100 shadow-sm hover:bg-orange-500/15 transition"
+            className="inline-flex items-center gap-2 rounded-2xl border border-blue-500/25 bg-zinc-950/85 px-4 py-2.5 text-xs font-bold text-slate-100 shadow-sm hover:bg-blue-500/15 transition"
           >
             <Printer className="h-4 w-4" />
             Download / Print Result Report

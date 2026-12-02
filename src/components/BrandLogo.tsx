@@ -15,7 +15,7 @@ export function BrandLogo({ size = 'md', showTagline = false }: BrandLogoProps) 
     <div className="flex items-center gap-3 select-none">
       <motion.div
         whileHover={{ rotate: 4, scale: 1.04 }}
-        className={`${iconBox} gradient-brand flex items-center justify-center shadow-lg shadow-orange-600/30 shrink-0`}
+        className={`${iconBox} gradient-brand flex items-center justify-center shadow-lg shadow-blue-600/30 shrink-0`}
       >
         <svg viewBox="0 0 64 64" className="h-3/4 w-3/4" fill="none" aria-hidden="true">
           <rect x="18" y="14" width="28" height="4.5" rx="2.25" fill="white" />
@@ -33,18 +33,18 @@ export function BrandLogo({ size = 'md', showTagline = false }: BrandLogoProps) 
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="50" cy="16" r="3.5" fill="#fed7aa" />
+          <circle cx="50" cy="16" r="3.5" fill="#34d399" />
         </svg>
       </motion.div>
       <div className="leading-tight">
         <div className={`${titleSize} font-display font-bold tracking-tight`}>
-          <span className="bg-gradient-to-r from-rose-400 via-orange-400 to-amber-300 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-blue-400 via-emerald-400 to-rose-400 bg-clip-text text-transparent">
             MEAN
           </span>{' '}
-          <span className="text-stone-100">MASTERY</span>
+          <span className="text-slate-100">MASTERY</span>
         </div>
         {showTagline && (
-          <p className="text-xs font-medium text-amber-200/75">
+          <p className="text-xs font-medium text-blue-300/80">
             Arithmetic Mean Learning &amp; Assessment
           </p>
         )}
