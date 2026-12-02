@@ -31,7 +31,7 @@ export function getGradeInfo(percentage: number): {
       title: 'Outstanding Mastery!',
       subtitle: 'Top-tier distinction across everyday Arithmetic Mean problems.',
       tier: 'celebration',
-      badgeClass: 'bg-amber-400/20 text-amber-200 border-amber-300/60',
+      badgeClass: 'bg-amber-500/15 text-amber-700 border-amber-500/40 dark:bg-amber-400/20 dark:text-amber-200 dark:border-amber-300/60',
       glowClass: 'shadow-amber-500/40',
     };
   }
@@ -41,7 +41,7 @@ export function getGradeInfo(percentage: number): {
       title: 'Excellent Distinction!',
       subtitle: 'Strong command across Beginner, Intermediate, and Advanced tiers.',
       tier: 'celebration',
-      badgeClass: 'bg-emerald-400/20 text-emerald-200 border-emerald-300/60',
+      badgeClass: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/40 dark:bg-emerald-400/20 dark:text-emerald-200 dark:border-emerald-300/60',
       glowClass: 'shadow-emerald-500/40',
     };
   }
@@ -51,8 +51,8 @@ export function getGradeInfo(percentage: number): {
       title: 'Very Good Performance!',
       subtitle: 'Great accuracy! Review a few missed items to reach Grade A.',
       tier: 'sparkle',
-      badgeClass: 'bg-orange-400/20 text-orange-200 border-orange-300/60',
-      glowClass: 'shadow-orange-500/35',
+      badgeClass: 'bg-blue-500/15 text-blue-700 border-blue-500/40 dark:bg-blue-400/20 dark:text-blue-200 dark:border-blue-300/60',
+      glowClass: 'shadow-blue-500/35',
     };
   }
   if (percentage >= 60) {
@@ -61,7 +61,7 @@ export function getGradeInfo(percentage: number): {
       title: 'Good Progress!',
       subtitle: 'Solid foundation in daily-life mean calculations.',
       tier: 'sparkle',
-      badgeClass: 'bg-sky-400/20 text-sky-200 border-sky-300/60',
+      badgeClass: 'bg-sky-500/15 text-sky-700 border-sky-500/40 dark:bg-sky-400/20 dark:text-sky-200 dark:border-sky-300/60',
       glowClass: 'shadow-sky-500/30',
     };
   }
@@ -71,7 +71,7 @@ export function getGradeInfo(percentage: number): {
       title: 'Steady Momentum!',
       subtitle: 'You passed! Practice Level 2 and Level 3 scenarios to level up.',
       tier: 'steady',
-      badgeClass: 'bg-amber-500/20 text-amber-200 border-amber-400/50',
+      badgeClass: 'bg-amber-500/15 text-amber-700 border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/50',
       glowClass: 'shadow-amber-500/25',
     };
   }
@@ -81,7 +81,7 @@ export function getGradeInfo(percentage: number): {
       title: 'Assessment Passed!',
       subtitle: 'Minimum pass cleared — review the step-by-step solutions below.',
       tier: 'steady',
-      badgeClass: 'bg-orange-500/20 text-orange-200 border-orange-400/50',
+      badgeClass: 'bg-orange-500/15 text-orange-700 border-orange-500/40 dark:bg-orange-500/20 dark:text-orange-200 dark:border-orange-400/50',
       glowClass: 'shadow-orange-500/25',
     };
   }
@@ -90,7 +90,7 @@ export function getGradeInfo(percentage: number): {
     title: 'Keep Practicing!',
     subtitle: 'Review the solved explanations below and try another attempt.',
     tier: 'support',
-    badgeClass: 'bg-rose-500/25 text-rose-200 border-rose-400/60',
+    badgeClass: 'bg-rose-500/15 text-rose-700 border-rose-500/40 dark:bg-rose-500/25 dark:text-rose-200 dark:border-rose-400/60',
     glowClass: 'shadow-rose-600/35',
   };
 }
@@ -152,19 +152,19 @@ export function getDifficultyMeta(level: DifficultyLevel): {
       return {
         label: 'Level 1 — Beginner',
         shortLabel: 'L1 Beginner',
-        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        badgeClass: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/35 dark:text-emerald-300',
       };
     case 2:
       return {
         label: 'Level 2 — Intermediate',
         shortLabel: 'L2 Intermediate',
-        badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
+        badgeClass: 'bg-blue-500/15 text-blue-700 border-blue-500/35 dark:text-blue-300',
       };
     case 3:
       return {
         label: 'Level 3 — Advanced',
         shortLabel: 'L3 Advanced',
-        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+        badgeClass: 'bg-rose-500/15 text-rose-700 border-rose-500/35 dark:text-rose-300',
       };
   }
 }

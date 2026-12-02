@@ -223,7 +223,7 @@ export function ResultPage() {
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <Link
             to={profile?.role === 'student' ? '/dashboard' : '/teacher'}
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-zinc-950/80 px-4 py-2.5 text-sm font-bold text-blue-300 hover:text-blue-200 backdrop-blur-md shadow-sm"
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/85 px-4 py-2.5 text-sm font-bold text-blue-700 hover:text-blue-900 backdrop-blur-md shadow-sm dark:border-white/15 dark:bg-zinc-950/80 dark:text-blue-300 dark:hover:text-blue-200"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Dashboard
@@ -232,7 +232,7 @@ export function ResultPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-2xl border border-blue-500/25 bg-zinc-950/85 px-4 py-2.5 text-xs font-bold text-slate-100 shadow-sm hover:bg-blue-500/15 transition"
+            className="inline-flex items-center gap-2 rounded-2xl border border-white/70 bg-white/85 px-4 py-2.5 text-xs font-bold text-slate-800 shadow-sm hover:bg-white backdrop-blur-md dark:border-blue-500/25 dark:bg-zinc-950/85 dark:text-slate-100 dark:hover:bg-blue-500/15 transition"
           >
             <Printer className="h-4 w-4" />
             Download / Print Result Report

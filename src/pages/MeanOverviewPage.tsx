@@ -184,18 +184,18 @@ export function MeanOverviewPage() {
         <motion.section
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-blue-500/25 bg-zinc-950/85 p-6 sm:p-8 shadow-xl shadow-blue-950/30 backdrop-blur"
+          className="rounded-3xl border border-white/70 bg-white/85 p-6 sm:p-8 shadow-xl backdrop-blur dark:border-blue-500/25 dark:bg-zinc-950/85"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-3 max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/15 border border-blue-500/30 px-3.5 py-1 text-xs font-bold text-blue-300">
-                <BookOpen className="h-3.5 w-3.5 text-emerald-400" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/15 border border-blue-500/30 px-3.5 py-1 text-xs font-bold text-blue-700 dark:text-blue-300">
+                <BookOpen className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 Pre-Assessment Interactive Concept Module
               </div>
               <h1 className="text-2xl sm:text-4xl font-display font-bold tracking-tight text-fire">
                 Understanding Arithmetic Mean
               </h1>
-              <p className="text-base sm:text-lg text-slate-200 leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed">
                 <strong>Arithmetic Mean</strong> is the average value of a given set of
                 observations. It represents a single central value that summarizes the entire data
                 set evenly.
@@ -227,11 +227,11 @@ export function MeanOverviewPage() {
 
         {/* Interactive Daily-Life Examples (7 Scenarios) */}
         <section className="space-y-4">
-          <div className="rounded-2xl border border-white/15 bg-zinc-950/80 p-4 backdrop-blur-md">
+          <div className="rounded-2xl border border-white/70 bg-white/85 p-4 backdrop-blur-md dark:border-white/15 dark:bg-zinc-950/80">
             <h2 className="text-xl sm:text-2xl font-display font-bold text-fire">
               Daily-Life Applications of Arithmetic Mean
             </h2>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Select any real-life card below to inspect how the mean is computed step by step.
             </p>
           </div>
@@ -353,7 +353,7 @@ export function MeanOverviewPage() {
 
         {/* 3 Step-by-Step Solved Examples */}
         <section className="space-y-4">
-          <div className="inline-block rounded-2xl border border-white/15 bg-zinc-950/80 px-4 py-2.5 backdrop-blur-md">
+          <div className="inline-block rounded-2xl border border-white/70 bg-white/85 px-4 py-2.5 backdrop-blur-md dark:border-white/15 dark:bg-zinc-950/80">
             <h2 className="text-xl sm:text-2xl font-display font-bold text-fire">
               Step-by-Step Solved Examples
             </h2>

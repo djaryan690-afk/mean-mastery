@@ -110,75 +110,75 @@ export function StudentHomePage() {
         </motion.section>
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-emerald-500/25 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
+          <div className="rounded-2xl border border-emerald-500/30 bg-white/85 p-5 shadow-sm backdrop-blur dark:border-emerald-500/25 dark:bg-zinc-950/80">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-300/85">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300/85">
                 Learning Guide
               </span>
               <CheckCircle2
-                className={`h-5 w-5 ${overviewDone ? 'text-emerald-400' : 'text-emerald-400/60'}`}
+                className={`h-5 w-5 ${overviewDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-500/60'}`}
               />
             </div>
             <p className="mt-2 text-xl font-display font-bold text-fire">
               {overviewDone ? 'Overview Completed' : 'Ready Anytime'}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               Daily-life solved examples for Arithmetic Mean
             </p>
           </div>
 
-          <div className="rounded-2xl border border-blue-500/25 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
+          <div className="rounded-2xl border border-blue-500/30 bg-white/85 p-5 shadow-sm backdrop-blur dark:border-blue-500/25 dark:bg-zinc-950/80">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-300/85">
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300/85">
                 Best Score
               </span>
-              <Trophy className="h-5 w-5 text-blue-400" />
+              <Trophy className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <p className="mt-2 text-xl font-display font-bold text-fire">
               {bestResult ? `${bestResult.total_score} / 30` : 'No attempts yet'}
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               {bestResult
                 ? `${Number(bestResult.percentage).toFixed(1)}% • ${bestResult.performance_category}`
                 : 'Complete a quiz to unlock analytics'}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-rose-500/25 bg-zinc-950/80 p-5 shadow-sm backdrop-blur">
+          <div className="rounded-2xl border border-rose-500/30 bg-white/85 p-5 shadow-sm backdrop-blur dark:border-rose-500/25 dark:bg-zinc-950/80">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-300/85">
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300/85">
                 Exam Format
               </span>
-              <Clock className="h-5 w-5 text-rose-400" />
+              <Clock className="h-5 w-5 text-rose-600 dark:text-rose-400" />
             </div>
             <p className="mt-2 text-xl font-display font-bold text-fire">
               30 Qs • {settings?.duration_minutes ?? 30} Mins
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               10 Level 1 + 10 Level 2 + 10 Level 3
             </p>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-blue-500/25 bg-zinc-950/80 p-6 shadow-sm backdrop-blur">
+        <section className="rounded-3xl border border-white/70 bg-white/85 p-6 shadow-sm backdrop-blur dark:border-blue-500/25 dark:bg-zinc-950/80">
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-display font-bold text-fire">Your Examination Attempts</h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Only your personal records are visible here.
               </p>
             </div>
-            <Award className="h-5 w-5 text-emerald-400" />
+            <Award className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           </div>
 
           {loading ? (
-            <div className="py-10 text-center text-sm text-orange-200/70">Loading your records...</div>
+            <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">Loading your records...</div>
           ) : results.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-orange-500/30 p-8 text-center">
-              <p className="text-sm font-semibold text-orange-100">
+            <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center dark:border-blue-500/30">
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 You haven&apos;t completed any quiz attempts yet.
               </p>
-              <p className="mt-1 text-xs text-orange-200/70">
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                 Explore the interactive Arithmetic Mean overview or launch your first attempt!
               </p>
             </div>
@@ -190,11 +190,11 @@ export function StudentHomePage() {
                 return (
                   <div
                     key={res.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-amber-500/20 bg-black/65 p-4"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white/80 p-4 dark:border-blue-500/20 dark:bg-black/65"
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-stone-50">
+                        <span className="text-sm font-bold text-slate-900 dark:text-slate-50">
                           Score: {res.total_score}/30 ({Number(res.percentage).toFixed(1)}%)
                         </span>
                         <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${gradeInfo.badgeClass}`}>
@@ -204,7 +204,7 @@ export function StudentHomePage() {
                           {res.performance_category}
                         </span>
                       </div>
-                      <p className="text-xs text-orange-200/70">
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
                         Date: {new Date(res.submitted_at).toLocaleString()} • Time:{' '}
                         {formatDurationSeconds(res.time_taken_seconds)} • L1: {res.level_1_marks}/10,
                         L2: {res.level_2_marks}/10, L3: {res.level_3_marks}/10

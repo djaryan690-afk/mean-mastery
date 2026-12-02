@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTheme } from '../context/ThemeContext';
 
 interface Particle {
   x: number;
@@ -12,6 +13,12 @@ interface Particle {
 
 export function ParticlesBackground() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -50,16 +57,25 @@ export function ParticlesBackground() {
     }));
 
     const drawFrame = () => {
-      // Smooth White -> Green -> Yellow -> Blue gradient shade backdrop
+      const isDark = themeRef.current === 'dark';
+
+      // Smooth White -> Green -> Yellow -> Blue gradient (light vs deep dark shade)
       const baseGrad = ctx.createLinearGradient(0, 0, width, height);
-      baseGrad.addColorStop(0, '#f8fafc'); // Crisp White
-      baseGrad.addColorStop(0.34, '#10b981'); // Emerald Green
-      baseGrad.addColorStop(0.68, '#facc15'); // Golden Yellow
-      baseGrad.addColorStop(1, '#1d4ed8'); // Royal Blue
+      if (isDark) {
+        baseGrad.addColorStop(0, '#1e293b'); // Deep Silver-White Slate
+        baseGrad.addColorStop(0.34, '#064e3b'); // Deep Emerald Green
+        baseGrad.addColorStop(0.68, '#423306'); // Deep Golden Yellow
+        baseGrad.addColorStop(1, '#0f2557'); // Deep Royal Blue
+      } else {
+        baseGrad.addColorStop(0, '#f8fafc'); // Crisp White
+        baseGrad.addColorStop(0.34, '#10b981'); // Emerald Green
+        baseGrad.addColorStop(0.68, '#facc15'); // Golden Yellow
+        baseGrad.addColorStop(1, '#1d4ed8'); // Royal Blue
+      }
       ctx.fillStyle = baseGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Soft multi-color mesh depth overlays so shades blend smoothly
+      // Soft multi-color mesh depth overlays
       const topWhiteGlow = ctx.createRadialGradient(
         width * 0.12,
         height * 0.12,
@@ -68,7 +84,7 @@ export function ParticlesBackground() {
         height * 0.12,
         Math.max(width, height) * 0.55
       );
-      topWhiteGlow.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+      topWhiteGlow.addColorStop(0, isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.55)');
       topWhiteGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = topWhiteGlow;
       ctx.fillRect(0, 0, width, height);
@@ -81,16 +97,20 @@ export function ParticlesBackground() {
         height * 0.88,
         Math.max(width, height) * 0.65
       );
-      bottomBlueGlow.addColorStop(0, 'rgba(30, 64, 175, 0.45)');
+      bottomBlueGlow.addColorStop(0, isDark ? 'rgba(37, 99, 235, 0.28)' : 'rgba(30, 64, 175, 0.45)');
       bottomBlueGlow.addColorStop(1, 'rgba(30, 64, 175, 0)');
       ctx.fillStyle = bottomBlueGlow;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle dark scrim so foreground UI stays balanced & legible
-      ctx.fillStyle = 'rgba(5, 5, 10, 0.22)';
-      ctx.fillRect(0, 0, width, height);
+      if (isDark) {
+        ctx.fillStyle = 'rgba(4, 5, 10, 0.42)';
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        ctx.fillStyle = 'rgba(5, 5, 10, 0.14)';
+        ctx.fillRect(0, 0, width, height);
+      }
 
-      // Connecting lines between nearby black particles
+      // Connecting lines between nearby particles
       const maxDist = width < 640 ? 95 : 135;
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
@@ -100,8 +120,10 @@ export function ParticlesBackground() {
           const dy = a.y - b.y;
           const dist = Math.hypot(dx, dy);
           if (dist < maxDist) {
-            const lineAlpha = (1 - dist / maxDist) * 0.28;
-            ctx.strokeStyle = `rgba(9, 9, 14, ${lineAlpha})`;
+            const lineAlpha = (1 - dist / maxDist) * 0.26;
+            ctx.strokeStyle = isDark
+              ? `rgba(148, 163, 184, ${lineAlpha})`
+              : `rgba(9, 9, 14, ${lineAlpha})`;
             ctx.lineWidth = 0.9;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -127,10 +149,15 @@ export function ParticlesBackground() {
         if (p.isSolidBlack) {
           ctx.fillStyle = `rgba(9, 9, 14, ${p.alpha})`;
           ctx.fill();
+          if (isDark) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
         } else {
           ctx.fillStyle = 'rgba(9, 9, 14, 0.72)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.45)' : 'rgba(255, 255, 255, 0.45)';
           ctx.lineWidth = 1;
           ctx.stroke();
         }

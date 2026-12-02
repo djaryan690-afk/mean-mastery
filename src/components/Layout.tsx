@@ -4,11 +4,14 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   X,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { BrandLogo } from './BrandLogo';
 import { ParticlesBackground } from './ParticlesBackground';
 import { PwaInstallPrompt } from './PwaInstallPrompt';
@@ -20,6 +23,7 @@ interface LayoutProps {
 
 export function Layout({ children, hideNav = false }: LayoutProps) {
   const { profile, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -43,12 +47,12 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-transparent text-slate-50">
+    <div className="relative min-h-screen flex flex-col bg-transparent text-slate-900 dark:text-slate-50">
       <ParticlesBackground />
       <PwaInstallPrompt />
 
       {!hideNav && profile && (
-        <header className="no-print sticky top-0 z-40 border-b border-blue-500/25 bg-black/80 backdrop-blur-lg">
+        <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg dark:border-blue-500/25 dark:bg-black/80">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
             <Link to={isStaff ? '/teacher' : '/dashboard'} className="focus:outline-none">
               <BrandLogo size="sm" />
@@ -65,7 +69,7 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
                     className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
                       active
                         ? 'gradient-brand text-white shadow-md shadow-blue-600/25'
-                        : 'text-slate-300 hover:bg-blue-500/15 hover:text-white'
+                        : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-blue-500/15 dark:hover:text-white'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -77,8 +81,10 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
 
             <div className="flex items-center gap-2">
               <div className="hidden sm:flex flex-col items-end mr-1">
-                <span className="text-xs font-bold text-slate-100">{profile.full_name}</span>
-                <span className="text-[11px] font-medium text-emerald-300/85 capitalize">
+                <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  {profile.full_name}
+                </span>
+                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300/85 capitalize">
                   {profile.role === 'student'
                     ? `${profile.roll_number ?? ''} • ${profile.class_semester ?? ''}`
                     : profile.role}
@@ -87,8 +93,19 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
 
               <button
                 type="button"
+                onClick={toggleTheme}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white/90 px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-blue-500/30 dark:bg-zinc-900/90 dark:text-blue-300 dark:hover:bg-blue-500/15 transition"
+                aria-label="Toggle light or dark theme"
+                title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+              >
+                {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                <span className="hidden lg:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleSignOut}
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/35 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-500/20 transition"
               >
                 <LogOut className="h-4 w-4" />
                 Sign Out
@@ -97,7 +114,7 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="md:hidden rounded-xl border border-blue-500/30 p-2 text-blue-200"
+                className="md:hidden rounded-xl border border-slate-300 p-2 text-slate-700 dark:border-blue-500/30 dark:text-blue-200"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -106,10 +123,12 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
           </div>
 
           {mobileMenuOpen && (
-            <div className="md:hidden border-t border-blue-500/20 bg-black/95 px-4 py-3">
-              <div className="mb-3 rounded-xl border border-blue-500/20 bg-zinc-900/80 p-3">
-                <p className="text-sm font-bold text-slate-100">{profile.full_name}</p>
-                <p className="text-xs text-emerald-300/85 capitalize">
+            <div className="md:hidden border-t border-slate-200 bg-white/95 px-4 py-3 dark:border-blue-500/20 dark:bg-black/95">
+              <div className="mb-3 rounded-xl border border-slate-200 bg-slate-100/80 p-3 dark:border-blue-500/20 dark:bg-zinc-900/80">
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {profile.full_name}
+                </p>
+                <p className="text-xs text-emerald-700 dark:text-emerald-300/85 capitalize">
                   {profile.role}{' '}
                   {profile.roll_number ? `• ${profile.roll_number}` : ''}{' '}
                   {profile.class_semester ? `• ${profile.class_semester}` : ''}
@@ -127,7 +146,7 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
                       className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
                         active
                           ? 'gradient-brand text-white'
-                          : 'text-slate-200 hover:bg-blue-500/15'
+                          : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-blue-500/15'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -138,7 +157,7 @@ export function Layout({ children, hideNav = false }: LayoutProps) {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-400 hover:bg-rose-500/15"
+                  className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/15"
                 >
                   <LogOut className="h-4 w-4" />
                   Sign Out
